@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="heroTitle heroDesc" data-palette="spanpin-retention-v1">
+  <title id="heroTitle">spanpin — compaction retention audit for Claude Code</title>
+  <desc id="heroDesc">A pin converging with particles, the spanpin wordmark, and three verdict states: survived, paraphrased, laundered.</desc>
+  <style>
+    .bg{fill:#f7f9fe}
+    .panel{fill:#ffffff}
+    .panel2{fill:#f2f6fc}
+    .line{stroke:#b9c8e0;fill:none}
+    .line-soft{stroke:#d7e1f0;fill:none}
+    .text{fill:#16203a}
+    .muted{fill:#4f6285}
+    .faint{fill:#64759a}
+    .primary{fill:#a8690f}
+    .secondary{fill:#0b7f7b}
+    .ok{fill:#1f7a46}
+    .danger{fill:#bb3044}
+    .chip{fill:#f2f6fc;stroke:#d7e1f0;stroke-width:1}
+    .gridline{stroke:#d7e1f0;stroke-width:1;opacity:.55}
+    .particle{animation:converge 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+    .glow{animation:pulse 4s ease-in-out infinite}
+    .ring{animation:breathe 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+    @keyframes converge{from{transform:translate(var(--dx,0),var(--dy,0));opacity:.2}to{transform:translate(0,0);opacity:.95}}
+    @keyframes pulse{0%,100%{opacity:.05}50%{opacity:.16}}
+    @keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.06);opacity:1}}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+  </style>
+
+  <rect class="bg" width="900" height="380"/>
+  <g class="gridline">
+    <path d="M72 0V380M144 0V380M216 0V380M288 0V380M360 0V380M432 0V380M504 0V380M576 0V380M648 0V380M720 0V380M792 0V380M864 0V380"/>
+    <path d="M0 64H900M0 128H900M0 192H900M0 256H900M0 320H900"/>
+  </g>
+
+  <ellipse class="glow primary" cx="200" cy="192" rx="86" ry="118" opacity=".08"/>
+
+  <g class="secondary">
+    <circle class="particle" style="--dx:26px;--dy:-18px;animation-delay:-.4s" cx="118" cy="92" r="2.6"/>
+    <circle class="particle" style="--dx:-18px;--dy:24px;animation-delay:-1.1s" cx="156" cy="70" r="2.2"/>
+    <circle class="particle" style="--dx:14px;--dy:30px;animation-delay:-2.2s" cx="252" cy="84" r="2.8"/>
+    <circle class="particle" style="--dx:-24px;--dy:-14px;animation-delay:-3.1s" cx="304" cy="124" r="2.2"/>
+    <circle class="particle" style="--dx:-10px;--dy:-26px;animation-delay:-1.7s" cx="320" cy="184" r="2.6"/>
+    <circle class="particle" style="--dx:-30px;--dy:10px;animation-delay:-2.6s" cx="312" cy="242" r="2.2"/>
+    <circle class="particle" style="--dx:18px;--dy:22px;animation-delay:-4.2s" cx="272" cy="292" r="2.7"/>
+    <circle class="particle" style="--dx:6px;--dy:-30px;animation-delay:-3.7s" cx="104" cy="256" r="2.3"/>
+    <circle class="particle" style="--dx:28px;--dy:6px;animation-delay:-.9s" cx="82" cy="198" r="2.5"/>
+    <circle class="particle" style="--dx:-12px;--dy:-20px;animation-delay:-5.1s" cx="92" cy="140" r="2.1"/>
+  </g>
+  <g class="primary">
+    <circle class="particle" style="--dx:-22px;--dy:16px;animation-delay:-.7s" cx="210" cy="312" r="2.8"/>
+    <circle class="particle" style="--dx:22px;--dy:-22px;animation-delay:-1.9s" cx="144" cy="300" r="2.3"/>
+    <circle class="particle" style="--dx:-26px;--dy:-6px;animation-delay:-3.4s" cx="352" cy="92" r="2.2"/>
+    <circle class="particle" style="--dx:12px;--dy:26px;animation-delay:-4.6s" cx="362" cy="218" r="2.6"/>
+    <circle class="particle" style="--dx:-8px;--dy:-24px;animation-delay:-2.9s" cx="132" cy="330" r="2"/>
+    <circle class="particle" style="--dx:-20px;--dy:18px;animation-delay:-5.4s" cx="186" cy="332" r="2.2"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round">
+    <path d="M162,116 H145 V264 H162" stroke="#a8690f" stroke-width="1.6" opacity=".6"/>
+    <path d="M238,116 H255 V264 H238" stroke="#a8690f" stroke-width="1.6" opacity=".6"/>
+  </g>
+  <circle class="ring" cx="200" cy="148" r="19" fill="none" stroke="#a8690f" stroke-width="2.4"/>
+  <circle cx="200" cy="148" r="5.5" class="primary"/>
+  <path d="M200,167 L196.5,252 L203.5,252 Z" class="primary" opacity=".92"/>
+  <text x="200" y="286" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="faint">pinned span</text>
+
+  <path d="M398,88 V294" class="line-soft" stroke-width="1"/>
+
+  <text x="422" y="146" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="68" font-weight="700" letter-spacing="-1.5" class="text">spanpin</text>
+  <text x="424" y="190" font-family="ui-sans-serif,system-ui,sans-serif" font-size="19" class="muted">compaction retention audit for Claude Code</text>
+  <text x="424" y="238" font-family="ui-sans-serif,system-ui,sans-serif" font-size="23" font-weight="600" class="primary">See what the summary dropped.</text>
+  <text x="424" y="268" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" class="muted">pin before compaction · audit after · exit 1 on a laundered span</text>
+
+  <g>
+    <rect class="chip" x="424" y="300" width="98" height="30" rx="15"/>
+    <circle class="ok" cx="442" cy="315" r="4"/>
+    <text x="454" y="320" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" class="text">survived</text>
+
+    <rect class="chip" x="532" y="300" width="118" height="30" rx="15"/>
+    <circle class="primary" cx="550" cy="315" r="4"/>
+    <text x="562" y="320" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" class="text">paraphrased</text>
+
+    <rect class="chip" x="660" y="300" width="108" height="30" rx="15"/>
+    <circle class="danger" cx="678" cy="315" r="4"/>
+    <text x="690" y="320" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" class="text">laundered</text>
+  </g>
+
+  <text x="864" y="356" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" class="faint">v0.1 · doctor / init / pin / audit</text>
+</svg>

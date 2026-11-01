@@ -1,0 +1,54 @@
+{
+  "name": "spanpin",
+  "version": "0.1.0",
+  "description": "Audit which pinned constraints survived Claude Code context compaction, and surface the ones silently laundered by the summary.",
+  "license": "MIT",
+  "author": "SuperMarioYL",
+  "homepage": "https://github.com/SuperMarioYL/spanpin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperMarioYL/spanpin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SuperMarioYL/spanpin/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "compaction",
+    "context",
+    "agent",
+    "audit",
+    "cli"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "spanpin": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --target node22 --clean --sourcemap",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "picocolors": "^1.0.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

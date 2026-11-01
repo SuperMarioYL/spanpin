@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 700" width="820" height="700" role="img" aria-labelledby="procTitle procDesc" data-palette="spanpin-retention-v1">
+  <title id="procTitle">spanpin lifecycle — pin, snapshot, compaction, audit, re-inject</title>
+  <desc id="procDesc">Five ordered stages: declare a pin, snapshot before compaction, let the harness compact, audit three-valued presence, then re-inject. Re-injection is marked as v0.2. Conversation turns outside the pin set are shown as unaffected and not judged.</desc>
+  <style>
+    .bg{fill:#f7f9fe}
+    .panel{fill:#ffffff}
+    .panel2{fill:#f2f6fc}
+    .line{stroke:#b9c8e0;fill:none}
+    .line-soft{stroke:#d7e1f0;fill:none}
+    .text{fill:#16203a}
+    .muted{fill:#4f6285}
+    .faint{fill:#64759a}
+    .primary{fill:#a8690f}
+    .secondary{fill:#0b7f7b}
+    .ok{fill:#1f7a46}
+    .danger{fill:#bb3044}
+    .box{fill:#f2f6fc;stroke:#d7e1f0;stroke-width:1}
+    .chip{fill:#ffffff;stroke:#d7e1f0;stroke-width:1}
+    .travel{animation:travel 9s linear infinite}
+    .pulse{animation:pulse 3.6s ease-in-out infinite}
+    .flow{stroke-dasharray:4 8;animation:dash 3.6s linear infinite}
+    @keyframes travel{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(470px);opacity:0}}
+    @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+    @keyframes dash{to{stroke-dashoffset:-48}}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+  </style>
+
+  <rect class="bg" width="820" height="700"/>
+  <text x="40" y="42" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" class="text">The compaction lifecycle</text>
+  <text x="780" y="42" text-anchor="end" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="faint">what spanpin sees at each step</text>
+
+  <path class="line flow" d="M80,64 V600" stroke-width="2"/>
+  <circle class="travel primary" cx="80" cy="70" r="4.5"/>
+
+  <circle class="box pulse" cx="80" cy="110" r="15"/>
+  <text x="80" y="114" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" class="text">01</text>
+  <rect class="box" x="112" y="64" width="380" height="92" rx="10"/>
+  <text x="130" y="90" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="text">pin</text>
+  <text x="130" y="112" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="muted">Declare a constraint that must survive compaction.</text>
+  <text x="130" y="136" font-family="ui-monospace,Menlo,monospace" font-size="11.5" class="primary">"迁移只用 pnpm db:migrate，不要手写 SQL"</text>
+
+  <circle class="box pulse" style="animation-delay:-1.2s" cx="80" cy="220" r="15"/>
+  <text x="80" y="224" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" class="text">02</text>
+  <rect class="box" x="112" y="174" width="380" height="92" rx="10"/>
+  <text x="130" y="200" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="text">PreCompact hook</text>
+  <text x="130" y="222" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="muted">Snapshot the pre-state before the harness compacts.</text>
+  <text x="130" y="246" font-family="ui-monospace,Menlo,monospace" font-size="11" class="muted">.spanpin/runs/&lt;session&gt;/pre-NNN.json · silent stdout</text>
+
+  <circle class="box pulse" style="animation-delay:-2.4s" cx="80" cy="330" r="15"/>
+  <text x="80" y="334" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" class="text">03</text>
+  <rect class="box" x="112" y="284" width="380" height="92" rx="10"/>
+  <text x="130" y="310" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="text">compact</text>
+  <text x="130" y="332" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="muted">The summary replaces context. It never says what it dropped.</text>
+  <text x="130" y="356" font-family="ui-monospace,Menlo,monospace" font-size="11" class="danger">silent loss · no warning · no per-span receipt</text>
+
+  <circle class="box pulse" style="animation-delay:-3.2s" cx="80" cy="442" r="15"/>
+  <text x="80" y="446" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" class="text">04</text>
+  <rect class="box" x="112" y="394" width="380" height="96" rx="10" stroke="#e9c77e"/>
+  <text x="130" y="420" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="primary">audit</text>
+  <text x="130" y="442" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="muted">Compare every pin before and after the boundary.</text>
+  <g font-family="ui-sans-serif,system-ui,sans-serif" font-size="10.5">
+    <rect class="chip" x="130" y="452" width="82" height="22" rx="11"/>
+    <circle class="ok" cx="144" cy="463" r="3.5"/>
+    <text x="153" y="467" class="text">survived</text>
+    <rect class="chip" x="220" y="452" width="98" height="22" rx="11"/>
+    <circle class="primary" cx="234" cy="463" r="3.5"/>
+    <text x="243" y="467" class="text">paraphrased</text>
+    <rect class="chip" x="326" y="452" width="88" height="22" rx="11"/>
+    <circle class="danger" cx="340" cy="463" r="3.5"/>
+    <text x="349" y="467" class="text">laundered</text>
+  </g>
+  <text x="422" y="467" font-family="ui-monospace,Menlo,monospace" font-size="10" class="faint">exit 1</text>
+
+  <circle cx="80" cy="546" r="15" fill="none" stroke="#b9c8e0" stroke-dasharray="4 4"/>
+  <text x="80" y="550" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="11" class="faint">05</text>
+  <rect x="112" y="508" width="380" height="76" rx="10" fill="none" stroke="#b9c8e0" stroke-dasharray="5 5"/>
+  <text x="130" y="534" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="faint">reinject</text>
+  <text x="130" y="556" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="faint">Return the lost constraint to the next prompt.</text>
+  <text x="130" y="574" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">v0.2 / m3 · not in this build</text>
+
+  <rect class="panel" x="520" y="64" width="260" height="536" rx="12" stroke="#d7e1f0"/>
+  <text x="540" y="96" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" font-weight="600" class="text">unaffected work</text>
+  <text x="540" y="116" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" class="muted">turns outside the pin set</text>
+
+  <rect class="chip" x="540" y="136" width="220" height="52" rx="8"/>
+  <text x="556" y="157" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">user · tool_result</text>
+  <text x="556" y="174" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">file contents, command output</text>
+
+  <rect class="chip" x="540" y="212" width="220" height="52" rx="8"/>
+  <text x="556" y="233" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">assistant · tool_use</text>
+  <text x="556" y="250" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">implementation detail</text>
+
+  <rect class="chip" x="540" y="288" width="220" height="52" rx="8"/>
+  <text x="556" y="309" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">user · follow-up</text>
+  <text x="556" y="326" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">unrelated task</text>
+
+  <rect class="chip" x="540" y="364" width="220" height="52" rx="8"/>
+  <text x="556" y="385" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">assistant · completion</text>
+  <text x="556" y="402" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">no declared constraint</text>
+
+  <path class="line-soft" d="M540,448 H740" stroke-width="1"/>
+  <text x="540" y="476" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">These spans are still counted and</text>
+  <text x="540" y="492" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">shown as pre state, but they are</text>
+  <text x="540" y="508" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">never judged.</text>
+  <rect x="540" y="532" width="84" height="24" rx="12" fill="none" stroke="#b9c8e0" stroke-dasharray="4 4"/>
+  <text x="552" y="548" font-family="ui-monospace,Menlo,monospace" font-size="10" class="faint">not judged</text>
+
+  <text x="40" y="650" font-family="ui-monospace,Menlo,monospace" font-size="11" class="faint">spanpin audit · deterministic · exit 0 = accounted for · exit 1 = laundered · exit 3 = fail closed</text>
+  <text x="40" y="674" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" class="muted">The audit only answers one question: did each declared pin survive this boundary?</text>
+</svg>
