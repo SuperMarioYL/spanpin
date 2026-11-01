@@ -1,0 +1,334 @@
+{
+  "schema": 3,
+  "name": "spanpin",
+  "github": "https://github.com/SuperMarioYL/spanpin",
+  "palette": "auto",
+  "lang": {
+    "primary": "zh",
+    "toggle": true
+  },
+  "hero": {
+    "eyebrow": {
+      "zh": "压缩留存审计 · 本地运行 · 一个 Node 进程",
+      "en": "Compaction retention audit · local-only · one Node process"
+    },
+    "headline": {
+      "zh": "压缩之后，\n你钉住的约束还在吗？",
+      "en": "After compaction,\ndid your pinned constraint survive?"
+    },
+    "sub": {
+      "zh": "spanpin 在压缩前留存一份必须存活的清单，压缩后逐条做确定性核对：survived、paraphrased、laundered，并给出证据片段。不调用模型，不修改 harness。",
+      "en": "spanpin keeps a retention list before compaction, then settles every pin with deterministic text checks: survived, paraphrased or laundered, with the evidence excerpt. No model calls and no changes to the harness."
+    },
+    "href": "#quickstart",
+    "cta": {
+      "zh": "十分钟上手",
+      "en": "Start in ten minutes"
+    },
+    "ctaGithub": {
+      "zh": "查看源码",
+      "en": "View source"
+    }
+  },
+  "advantages": [
+    {
+      "title": {
+        "zh": "三值判定，不是布尔",
+        "en": "A three-way verdict, not a boolean"
+      },
+      "body": {
+        "zh": "survived 表示规范化后的 pin 仍原样出现在 post 状态里；paraphrased 表示措辞被改写但内容 token 召回率不低于 0.75；laundered 表示摘要吞掉了它。把改写单独成态，避免把可执行细节已经丢失的版本误报成存活。",
+        "en": "survived means the normalized pin is still present verbatim in the post state; paraphrased means the wording changed but content-token recall is at least 0.75; laundered means the summary absorbed it. Keeping paraphrase as its own state stops a lost executable detail from being reported as survival."
+      },
+      "chips": [
+        "survived / paraphrased / laundered",
+        "recall ≥ 0.75"
+      ]
+    },
+    {
+      "title": {
+        "zh": "缺失边界就 fail closed",
+        "en": "Fail closed when the boundary is missing"
+      },
+      "body": {
+        "zh": "只认 type:\"system\" / subtype:\"compact_boundary\" 的真实记录。没有边界、没有边界前快照、快照晚于边界或边界时间不可解析时，一律拒绝推断并以退出码 3 结束，不会从 transcript 事后拼出 pre 状态。",
+        "en": "It accepts only a real type:\"system\" / subtype:\"compact_boundary\" record. With no boundary, no pre-boundary snapshot, a snapshot that postdates the boundary, or an unparseable boundary time, it refuses to infer and exits 3; it never rebuilds the pre state from the transcript."
+      },
+      "chips": [
+        "exit 3 on doubt",
+        "no inference"
+      ]
+    },
+    {
+      "title": {
+        "zh": "本地、确定性、可复现",
+        "en": "Local, deterministic, reproducible"
+      },
+      "body": {
+        "zh": "规范化包含、ASCII 词边界与 token 召回，阈值公开且固定。没有网络调用、没有向量库、没有守护进程；transcript 只读，.spanpin/ 是唯一状态目录。",
+        "en": "Normalized containment, ASCII token boundaries and token recall with a public, fixed threshold. No network calls, no vector store, no daemon; the transcript is read-only and .spanpin/ is the only state directory."
+      },
+      "chips": [
+        "no model calls",
+        "read-only transcript"
+      ]
+    }
+  ],
+  "demo": {
+    "title": {
+      "zh": "一次可复现的合成运行",
+      "en": "One reproducible synthetic run"
+    },
+    "note": {
+      "zh": "以下命令与输出逐字取自仓库内的一次可复现运行，输入是合成样本：15 个 span、一个 2026-11-01T09:40:00Z 的 auto 压缩边界、142 字 summary，以及 12 个 span 的合成 pre 快照。样本是构造的，不是真实会话；本仓库尚未取得真实 auto-compaction 的可读 pre/post 对，m1 研究门仍开放。",
+      "en": "The commands and outputs below are copied verbatim from one reproducible run in the repository. The input is synthetic: 15 spans, an auto compaction boundary at 2026-11-01T09:40:00Z, a 142-character summary, and a synthetic 12-span pre snapshot. It is constructed, not a real session; no readable real auto-compaction pre/post pair has been captured yet, and the m1 research gate remains open."
+    },
+    "source": "https://github.com/SuperMarioYL/spanpin/blob/main/docs/demo-results.json",
+    "steps": [
+      {
+        "label": {
+          "zh": "检查边界",
+          "en": "Check the boundary"
+        },
+        "body": {
+          "zh": "doctor 读出 15 个 span、边界时间与 pre 快照（12 spans），判定 GO。GO 只说明这份合成样本有可读的 pre/post 对，不代表真实压缩场景已被验证。",
+          "en": "doctor reads 15 spans, the boundary time and the 12-span pre snapshot, then returns GO. GO means this synthetic sample has a readable pre/post pair; it does not mean a real compaction was verified."
+        },
+        "image": "/assets/demo-boundary-light.svg",
+        "imageDark": "/assets/demo-boundary-dark.svg",
+        "command": "node dist/cli.js doctor --transcript examples/synthetic-compacted-session.jsonl --project . --no-color",
+        "output": "spanpin doctor\n  transcript  examples/synthetic-compacted-session.jsonl\n  source      explicit\n  session     8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  spans       15\n  boundary    2026-11-01T09:40:00.000Z · auto · 1a00000d-0000-4000-8000-00000000000d\n  pre state   snapshot · .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json · 12 spans\n  snapshot    found\n  summary     readable · 142 chars\n  pins        0 declared · 0 located in pre\n\n  GO   a readable pre/post pair exists at the latest boundary"
+      },
+      {
+        "label": {
+          "zh": "钉住一条约束",
+          "en": "Pin a constraint"
+        },
+        "body": {
+          "zh": "三条约束写入 .spanpin/manifest.yaml，这里展示之后被判为 laundered 的那一条。pin 输出规范化指纹 norm_sha 与 manifest 计数；同一文本重复 pin 会被去重。",
+          "en": "Three constraints are written to .spanpin/manifest.yaml; this is the one later judged laundered. pin prints the normalized norm_sha and the manifest count, and pinning the same text twice is deduplicated."
+        },
+        "image": "/assets/demo-pins-light.svg",
+        "imageDark": "/assets/demo-pins-dark.svg",
+        "command": "node dist/cli.js pin \"所有时间戳统一用 UTC，不要用本地时区\" --project .",
+        "output": "spanpin pinned pin_a83c\n  text      所有时间戳统一用 UTC，不要用本地时区\n  mode      reinject\n  norm_sha  a83c2ce35a2a9ba849899bb459f7b38a6724a534e05cd1f657011ad7eb31c8e2\n  manifest  .spanpin/manifest.yaml (3 pins)"
+      },
+      {
+        "label": {
+          "zh": "逐条结算",
+          "en": "Settle every pin"
+        },
+        "body": {
+          "zh": "audit 对合成样本逐条结算：2 survived、0 paraphrased、1 laundered，退出码 1。判定只基于仓库内构造的样本，不是生产结论；被摘要吞掉的那条约束在这里显示为 laundered。",
+          "en": "audit settles the synthetic sample pin by pin: 2 survived, 0 paraphrased, 1 laundered, exit code 1. The verdicts rest on the constructed sample, not on production evidence; the constraint the summary absorbed appears here as laundered."
+        },
+        "image": "/assets/demo-verdicts-light.svg",
+        "imageDark": "/assets/demo-verdicts-dark.svg",
+        "command": "node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color",
+        "output": "spanpin audit\n  session    8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  boundary   2026-11-01T09:40:00.000Z (auto) · 1a00000d-0000-4000-8000-00000000000d\n  pre        snapshot · .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json · 12 spans\n  post       summary · 142 chars · sha 4d0e38e0b0a2…\n\n  ✓ survived    pin_e2d3   迁移只用 pnpm db:migrate，不要手写 SQL\n                ↳ verbatim match: 迁移只用 pnpm db:migrate，不要手写 SQL。\n  ✓ survived    pin_9b06   删除数据前必须先确认备份\n                ↳ verbatim match: 删除数据前必须先确认备份。\n  ✗ laundered   pin_a83c   所有时间戳统一用 UTC，不要用本地时区\n                ↳ not in post state: no matching span in post state\n\n  2 survived · 0 paraphrased · 1 laundered\n  exit 1 laundered spans found — these constraints are no longer in context"
+      }
+    ]
+  },
+  "quickstart": {
+    "title": {
+      "zh": "十分钟跑通",
+      "en": "Run it in ten minutes"
+    },
+    "body": {
+      "zh": "先 clone 仓库，再按下面的顺序执行。需要 Node 22+、git，以及 macOS 或 Linux（Windows 走 WSL）。仓库自带一份合成压缩样本，无需先跑真实长会话就能看到完整结果；命令逐字取自 docs/demo-results.json。",
+      "en": "Clone the repository first, then run the steps below in order. Requires Node 22+, git, and macOS or Linux (Windows via WSL). The repository ships a synthetic compacted sample, so you can see the full result without running a real long session first; the commands are copied verbatim from docs/demo-results.json."
+    },
+    "steps": [
+      {
+        "title": {
+          "zh": "构建 CLI",
+          "en": "Build the CLI"
+        },
+        "code": "npm run build"
+      },
+      {
+        "title": {
+          "zh": "载入合成 pre 快照",
+          "en": "Load the synthetic pre snapshot"
+        },
+        "code": "mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f && cp examples/synthetic-compacted-snapshot.json .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json"
+      },
+      {
+        "title": {
+          "zh": "读取压缩边界",
+          "en": "Read the compaction boundary"
+        },
+        "code": "node dist/cli.js doctor --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
+      },
+      {
+        "title": {
+          "zh": "钉住三条约束",
+          "en": "Pin three constraints"
+        },
+        "code": "node dist/cli.js pin \"迁移只用 pnpm db:migrate，不要手写 SQL\" --project .\nnode dist/cli.js pin \"删除数据前必须先确认备份\" --project .\nnode dist/cli.js pin \"所有时间戳统一用 UTC，不要用本地时区\" --project ."
+      },
+      {
+        "title": {
+          "zh": "逐条结算",
+          "en": "Settle every pin"
+        },
+        "code": "node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
+      }
+    ]
+  },
+  "limitations": [
+    {
+      "zh": "演示输入是合成的：15 个 span、一个构造的压缩边界和一份合成 pre 快照。本仓库尚未取得真实 auto-compaction 的可读 pre/post 对，audit 的判定不应作为生产结论。",
+      "en": "The demo input is synthetic: 15 spans, a constructed compaction boundary and a synthetic pre snapshot. No readable real auto-compaction pre/post pair has been captured yet, so audit verdicts must not be treated as production conclusions."
+    },
+    {
+      "zh": "m1 的代码实现已完成，但研究门仍开放：计划要求的两条带日期用户丢失报告与五次访谈尚未收集。在那之前，不宣称 m1 已通过产品验收，也不宣称判定准确率。",
+      "en": "The m1 code is implemented, but its research gate remains open: the two dated user loss reports and five interviews required by the plan have not been collected. Until then, m1 is not claimed as product-validated and no verdict accuracy is claimed."
+    },
+    {
+      "zh": "判定是确定性文本检查，不是语义判断。阈值固定为 0.75；大幅改写可能落入 paraphrased，即使可执行细节已经丢失，短文本也可能产生偶然的 token 重叠。",
+      "en": "Verdicts are deterministic text checks, not semantic judgments. The threshold is fixed at 0.75; a heavy rewrite can land in paraphrased even when the executable detail is gone, and short text can produce accidental token overlap."
+    },
+    {
+      "zh": "没有边界前快照、快照晚于边界或边界时间不可解析时，audit 以退出码 3 fail closed，绝不从 transcript 事后重建 pre 状态。",
+      "en": "Without a pre-boundary snapshot, when the snapshot postdates the boundary, or when the boundary time is unparseable, audit fails closed with exit code 3 and never reconstructs the pre state from the transcript."
+    },
+    {
+      "zh": "只支持 Claude Code transcript JSONL 与 PreCompact hook 输入；Codex、OpenAI Responses、跨会话记忆和多 agent 合并审计不在 v0.1 范围内。",
+      "en": "Only Claude Code transcript JSONL and its PreCompact hook input are supported. Codex, OpenAI Responses, cross-session memory and merged multi-agent audits are out of scope for v0.1."
+    },
+    {
+      "zh": "reinject 与 report --html 属于 v0.2（m3）：本版本调用会打印说明并以退出码 2 结束。",
+      "en": "reinject and report --html belong to v0.2 (m3); calling them in this build prints a notice and exits with code 2."
+    },
+    {
+      "zh": "只在 macOS 与 Linux 上验证；Windows 原生运行未测试，请使用 WSL。",
+      "en": "Validated on macOS and Linux only; native Windows is untested, so use WSL."
+    }
+  ],
+  "scene": {
+    "kind": "neon-graph",
+    "caption": {
+      "zh": "图示为约束节点与压缩边界的关系；记录的运行输出见下方示例。",
+      "en": "Illustrative pin spans around a compaction boundary; recorded output appears below."
+    },
+    "fallback": "/assets/scene-dark.svg",
+    "fallbackLight": "/assets/scene-light.svg"
+  },
+  "story": {
+    "intro": {
+      "title": {
+        "zh": "摘要读起来完整，\n但它不会告诉你丢了什么",
+        "en": "The summary reads complete.\nIt never says what it dropped."
+      },
+      "body": {
+        "zh": "把任务交给长会话 agent 跑上几小时，中途补上的约束、纠正和未决问题通常还不在 CLAUDE.md 里。压缩发生后，摘要逻辑自洽，却没有逐条收据：你往往要等到 agent 又开始手写 SQL，才意识到那条约束已经不在。spanpin 不压缩、不总结、不调用模型，只维护一条可核对的账：压缩前的 pre 状态、压缩后的 summary、每条 pin 的判定与证据。它审计的单位是一个压缩边界，不是整段会话。",
+        "en": "Hours into a long agent session, the constraints, corrections and open questions you added mid-flight are usually not in CLAUDE.md yet. After compaction the summary reads coherently, but there is no per-item receipt: you often find out only when the agent starts hand-writing SQL again. spanpin does not compress, summarize or call a model. It keeps a checkable ledger: the pre-compaction state, the post-compaction summary, and a verdict plus evidence for every pin. Its unit is one compaction boundary, not the whole session."
+      }
+    },
+    "sections": [
+      {
+        "title": {
+          "zh": "从一条 pin 到三分支判定",
+          "en": "From one pin to a three-way verdict"
+        },
+        "body": {
+          "zh": "pin 把约束写进 manifest 并规范化为 sha256 指纹；PreCompact hook 在压缩前把上下文写成 pre-NNN.json，stdout 必须保持为空；harness 执行压缩；audit 读取最近的 compact_boundary 与紧随其后的 summary，逐条判定并写回 verdict。图中的第 5 步 reinject 属于 v0.2，本版本不包含。",
+          "en": "pin writes a constraint into the manifest and normalizes it to a sha256 fingerprint. The PreCompact hook writes the context to pre-NNN.json before compaction and must keep stdout empty. The harness compacts. audit reads the latest compact_boundary and the summary immediately after it, judges every pin and records the verdicts. Step 5, reinject, belongs to v0.2 and is not part of this build."
+        },
+        "image": {
+          "light": "/assets/process-light.svg",
+          "dark": "/assets/process-dark.svg",
+          "alt": {
+            "zh": "spanpin 生命周期：pin、PreCompact 快照、压缩、三分支审计，以及标记为 v0.2 的回灌。",
+            "en": "spanpin lifecycle: pin, PreCompact snapshot, compaction, three-way audit, and re-injection marked v0.2."
+          }
+        }
+      },
+      {
+        "title": {
+          "zh": "一个进程，一个状态目录",
+          "en": "One process, one state directory"
+        },
+        "body": {
+          "zh": "transcript reader 把 JSONL 展平成 Span[]；boundary detector 只认 compact_boundary 并与 summary 配对；pin store 负责 manifest、规范化与原子写入；presence auditor 做规范化包含与 token 召回；panel 输出 pre/post 对照。transcript 只读，manifest 与快照都落在 .spanpin/，没有服务端或守护进程。",
+          "en": "The transcript reader flattens JSONL into Span[]. The boundary detector accepts only compact_boundary and pairs it with the summary. The pin store owns the manifest, normalization and atomic writes. The presence auditor does normalized containment and token recall. The panel prints the pre/post view. The transcript is read-only, the manifest and snapshots live in .spanpin/, and there is no server or daemon."
+        },
+        "image": {
+          "light": "/assets/architecture-light.svg",
+          "dark": "/assets/architecture-dark.svg",
+          "alt": {
+            "zh": "spanpin 架构：transcript reader、boundary detector、pin store、presence auditor 与终端 panel。",
+            "en": "spanpin architecture: transcript reader, boundary detector, pin store, presence auditor and terminal panel."
+          }
+        }
+      }
+    ],
+    "details": [
+      {
+        "title": {
+          "zh": "安装 PreCompact 快照 hook",
+          "en": "Install the PreCompact snapshot hook"
+        },
+        "body": {
+          "zh": "init 按 key 合并 settings.json，只追加不覆盖，重复执行是幂等的。--scope user 写用户级配置，--scope project 写项目级配置，默认两级都写；移动仓库后重新执行即可更新绝对路径。",
+          "en": "init merges settings.json by key, appends without overwriting, and is idempotent. --scope user writes user settings, --scope project writes project settings, and the default writes both. After moving the repository, run it again to refresh the absolute paths."
+        },
+        "code": "node dist/cli.js init --scope project"
+      },
+      {
+        "title": {
+          "zh": "声明一条约束",
+          "en": "Declare a constraint"
+        },
+        "body": {
+          "zh": "pin 把文本规范化为 norm_sha 并写入 .spanpin/manifest.yaml。pin 按文本声明，不依赖会话是否仍然存活；同一文本重复 pin 会被去重。",
+          "en": "pin normalizes the text to norm_sha and writes it to .spanpin/manifest.yaml. A pin is declared by text and does not depend on the session still being alive; pinning the same text twice is deduplicated."
+        },
+        "code": "node dist/cli.js pin \"迁移只用 pnpm db:migrate，不要手写 SQL\" --project ."
+      },
+      {
+        "title": {
+          "zh": "退出码",
+          "en": "Exit codes"
+        },
+        "body": {
+          "zh": "0：所有被评估的 pin 都有结论（允许 paraphrase）；1：存在 laundered，或 doctor 判 NO-GO；2：用法或配置错误，或调用 v0.2 命令；3：fail closed（无边界记录、边界后没有可读 summary，或没有可用的边界前快照）。",
+          "en": "0: every evaluated pin has a verdict (paraphrase allowed). 1: at least one laundered pin, or doctor returned NO-GO. 2: a usage or configuration error, or a v0.2 command was called. 3: fail closed (no boundary record, no readable summary after it, or no usable pre-boundary snapshot)."
+        },
+        "code": "node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
+      },
+      {
+        "title": {
+          "zh": "输入范围",
+          "en": "Input scope"
+        },
+        "body": {
+          "zh": "v0.1 读取 Claude Code transcript JSONL 与 PreCompact hook 输入：uuid、timestamp、parentUuid、sessionId 在顶层，role 与 text 位于 message.content；user 内容可为字符串或 block 数组，assistant 为 block 数组。Codex 与 OpenAI Responses 的记录形状不同，需要独立适配器，本版本不做。",
+          "en": "v0.1 reads Claude Code transcript JSONL and its PreCompact hook input: uuid, timestamp, parentUuid and sessionId sit at the top level, while role and text live inside message.content. User content may be a string or a block array; assistant content is a block array. Codex and OpenAI Responses use different record shapes and need separate adapters, which this version does not include."
+        },
+        "code": "node dist/cli.js doctor --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
+      }
+    ]
+  },
+  "cta": {
+    "headline": {
+      "zh": "先确认哪条约束\n没活过这次压缩。",
+      "en": "Find out which constraint\ndid not survive."
+    },
+    "sub": {
+      "zh": "v0.1 免费、开源、MIT；没有账号、托管服务或付费墙。",
+      "en": "v0.1 is free, open source and MIT-licensed: no account, no hosted service, no paywall."
+    },
+    "button": {
+      "zh": "在 GitHub 查看",
+      "en": "View on GitHub"
+    }
+  },
+  "footer": {
+    "tag": {
+      "zh": "开源 · MIT · 本地运行，无账号。",
+      "en": "Open source · MIT · local-only, no account."
+    }
+  }
+}

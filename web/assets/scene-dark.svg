@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-labelledby="sceneTitle sceneDesc" data-palette="5692e6-786ae7-ace6f6-742c429b8798">
+  <title id="sceneTitle">Pin spans around a compaction boundary</title>
+  <desc id="sceneDesc">Illustrative scene. Three pinned constraints approach a compaction boundary. Two continue into the post summary and are marked survived; one stops at the boundary, has no corresponding span in the summary, and is marked laundered. The scene is decorative and does not report a real audit result.</desc>
+  <defs>
+    <linearGradient id="edge-live" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5692e6" stop-opacity=".25"/>
+      <stop offset=".55" stop-color="#5692e6" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ace6f6" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="edge-drop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ace6f6" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ace6f6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="boundary-band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ace6f6" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#ace6f6" stop-opacity=".55"/>
+      <stop offset=".8" stop-color="#5692e6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#5692e6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#5692e6" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#050912" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="node-fill">
+      <stop offset="0" stop-color="#eefafd"/>
+      <stop offset=".35" stop-color="#ace6f6"/>
+      <stop offset="1" stop-color="#5692e6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#ace6f6" stroke-width="1.4"/>
+    </marker>
+    <pattern id="dots" width="36" height="36" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#5692e6" fill-opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <rect width="1000" height="700" fill="transparent"/>
+  <rect width="1000" height="700" fill="url(#dots)" opacity=".8"/>
+  <ellipse cx="560" cy="350" rx="430" ry="290" fill="url(#halo)"/>
+
+  <!-- faint transcript topology -->
+  <g fill="none" stroke="#172741" stroke-width="1">
+    <path d="M70 150 L150 120 L230 168 L210 250 L128 268 L70 214 Z"/>
+    <path d="M110 330 L196 292 L280 330 L262 420 L164 444 L96 396 Z"/>
+    <path d="M60 500 L150 470 L232 512 L220 596 L128 620 L58 566 Z"/>
+    <path d="M230 168 L280 330 L262 420 L232 512"/>
+    <path d="M150 120 L110 330"/>
+    <path d="M210 250 L196 292"/>
+  </g>
+  <g fill="#172741">
+    <circle cx="70" cy="150" r="3.2"/><circle cx="150" cy="120" r="3.2"/>
+    <circle cx="230" cy="168" r="3.2"/><circle cx="210" cy="250" r="3.2"/>
+    <circle cx="128" cy="268" r="3.2"/><circle cx="70" cy="214" r="3.2"/>
+    <circle cx="110" cy="330" r="3.2"/><circle cx="196" cy="292" r="3.2"/>
+    <circle cx="280" cy="330" r="3.2"/><circle cx="262" cy="420" r="3.2"/>
+    <circle cx="164" cy="444" r="3.2"/><circle cx="96" cy="396" r="3.2"/>
+    <circle cx="60" cy="500" r="3.2"/><circle cx="150" cy="470" r="3.2"/>
+    <circle cx="232" cy="512" r="3.2"/><circle cx="220" cy="596" r="3.2"/>
+    <circle cx="128" cy="620" r="3.2"/><circle cx="58" cy="566" r="3.2"/>
+  </g>
+
+  <!-- background particles -->
+  <g fill="#5692e6" opacity=".5">
+    <circle cx="392" cy="98" r="1.6"/><circle cx="432" cy="146" r="1.2"/>
+    <circle cx="470" cy="88" r="1.8"/><circle cx="486" cy="602" r="1.4"/>
+    <circle cx="420" cy="646" r="1.6"/><circle cx="376" cy="580" r="1.2"/>
+    <circle cx="650" cy="86" r="1.4"/><circle cx="700" cy="620" r="1.6"/>
+    <circle cx="920" cy="120" r="1.4"/><circle cx="944" cy="580" r="1.2"/>
+  </g>
+  <g fill="#ace6f6" opacity=".55">
+    <circle cx="352" cy="132" r="1.4"/><circle cx="444" cy="230" r="1.3"/>
+    <circle cx="408" cy="352" r="1.5"/><circle cx="456" cy="462" r="1.3"/>
+    <circle cx="360" cy="522" r="1.4"/><circle cx="886" cy="250" r="1.4"/>
+    <circle cx="818" cy="560" r="1.3"/>
+  </g>
+
+  <!-- boundary -->
+  <g>
+    <rect x="548" y="50" width="12" height="600" fill="url(#boundary-band)" opacity=".55"/>
+    <path d="M554 58 V642" stroke="#ace6f6" stroke-width="1.4" stroke-dasharray="2 9" opacity=".85"/>
+    <path d="M542 58 V642" stroke="#172741" stroke-width="1"/>
+    <path d="M566 58 V642" stroke="#172741" stroke-width="1"/>
+    <text x="554" y="38" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="2.2" fill="#ace6f6">COMPACT_BOUNDARY</text>
+    <text x="554" y="672" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" letter-spacing="2.4" fill="#95a8c4">PRE&#160;&#160;/&#160;&#160;POST</text>
+  </g>
+
+  <!-- pin 1: survived -->
+  <g>
+    <rect x="72" y="160" width="300" height="70" rx="8" fill="#0a111d" fill-opacity=".82" stroke="#172741"/>
+    <path d="M336 200 C430 200, 460 206, 548 206" fill="none" stroke="url(#edge-live)" stroke-width="2.2"/>
+    <path d="M566 206 C640 206, 664 210, 716 210" fill="none" stroke="url(#edge-live)" stroke-width="2.2" marker-end="url(#tip)"/>
+    <circle cx="336" cy="200" r="19" fill="url(#node-fill)" opacity=".9" filter="url(#glow)"/>
+    <circle cx="336" cy="200" r="8" fill="#ace6f6"/>
+    <circle cx="336" cy="200" r="15" fill="none" stroke="#ace6f6" stroke-width="1.2" opacity=".7"/>
+    <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+      <text x="86" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#ace6f6">pin_e2d3</text>
+      <text x="86" y="202" fill="#eefafd">pnpm db:migrate</text>
+      <text x="86" y="220" fill="#95a8c4" font-size="10.5">declared before the boundary</text>
+    </g>
+    <rect x="382" y="172" width="96" height="22" rx="11" fill="#0c131f" stroke="#796ce7" stroke-opacity=".7"/>
+    <circle cx="396" cy="183" r="3.4" fill="#796ce7"/>
+    <text x="406" y="187" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#eefafd">survived</text>
+  </g>
+
+  <!-- pin 2: survived -->
+  <g>
+    <rect x="72" y="312" width="300" height="70" rx="8" fill="#0a111d" fill-opacity=".82" stroke="#172741"/>
+    <path d="M392 352 C456 352, 500 346, 548 346" fill="none" stroke="url(#edge-live)" stroke-width="2.2"/>
+    <path d="M566 346 C640 346, 664 340, 716 340" fill="none" stroke="url(#edge-live)" stroke-width="2.2" marker-end="url(#tip)"/>
+    <circle cx="392" cy="352" r="17" fill="url(#node-fill)" opacity=".85" filter="url(#glow)"/>
+    <circle cx="392" cy="352" r="7" fill="#ace6f6"/>
+    <circle cx="392" cy="352" r="13" fill="none" stroke="#ace6f6" stroke-width="1.2" opacity=".65"/>
+    <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+      <text x="86" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#ace6f6">pin_9b06</text>
+      <text x="86" y="354" fill="#eefafd">confirm backup before delete</text>
+      <text x="86" y="372" fill="#95a8c4" font-size="10.5">still executable after the summary</text>
+    </g>
+    <rect x="438" y="322" width="96" height="22" rx="11" fill="#0c131f" stroke="#796ce7" stroke-opacity=".7"/>
+    <circle cx="452" cy="333" r="3.4" fill="#796ce7"/>
+    <text x="462" y="337" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#eefafd">survived</text>
+  </g>
+
+  <!-- pin 3: laundered -->
+  <g>
+    <rect x="72" y="460" width="300" height="74" rx="8" fill="#0a111d" fill-opacity=".82" stroke="#172741"/>
+    <path d="M322 500 C400 500, 470 504, 540 504" fill="none" stroke="url(#edge-drop)" stroke-width="2.2" stroke-dasharray="6 8"/>
+    <circle cx="322" cy="500" r="17" fill="#0c131f" stroke="#ace6f6" stroke-width="1.4" stroke-dasharray="4 5"/>
+    <circle cx="322" cy="500" r="6" fill="none" stroke="#ace6f6" stroke-width="1.6"/>
+    <path d="M312 490 L332 510 M332 490 L312 510" stroke="#ace6f6" stroke-width="1.4" opacity=".9"/>
+    <circle cx="552" cy="504" r="5" fill="none" stroke="#ace6f6" stroke-width="1.2" stroke-dasharray="2 3" opacity=".8"/>
+    <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="12">
+      <text x="86" y="482" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#95a8c4">pin_a83c</text>
+      <text x="86" y="502" fill="#eefafd">UTC timestamps only</text>
+      <text x="86" y="520" fill="#95a8c4" font-size="10.5">not present in the post state</text>
+    </g>
+    <rect x="382" y="540" width="112" height="24" rx="12" fill="#0c131f" stroke="#ace6f6" stroke-width="1.2" stroke-dasharray="4 5"/>
+    <circle cx="398" cy="552" r="3.4" fill="none" stroke="#ace6f6" stroke-width="1.3"/>
+    <text x="410" y="556" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#eefafd">laundered</text>
+    <text x="382" y="584" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#95a8c4">no matching span in post state</text>
+  </g>
+
+  <!-- post summary -->
+  <g>
+    <rect x="620" y="140" width="300" height="380" rx="16" fill="#0c131f" fill-opacity=".9" stroke="#172741"/>
+    <rect x="620" y="140" width="300" height="380" rx="16" fill="none" stroke="#5692e6" stroke-opacity=".18"/>
+    <text x="646" y="178" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="2" fill="#95a8c4">POST SUMMARY</text>
+    <text x="894" y="178" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#95a8c4">142 chars</text>
+    <g stroke="#172741" stroke-width="7" stroke-linecap="round">
+      <path d="M646 208 H890"/>
+      <path d="M646 230 H866"/>
+      <path d="M646 252 H882"/>
+      <path d="M646 274 H840"/>
+    </g>
+    <g stroke="#5692e6" stroke-width="7" stroke-linecap="round" opacity=".75">
+      <path d="M646 316 H884"/>
+      <path d="M646 338 H858"/>
+    </g>
+    <rect x="646" y="382" width="196" height="34" rx="8" fill="none" stroke="#796ce7" stroke-width="1.2" stroke-dasharray="5 6"/>
+    <text x="664" y="404" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#95a8c4">no matching span</text>
+    <path d="M646 456 H890" stroke="#172741" stroke-width="7" stroke-linecap="round"/>
+    <path d="M646 478 H828" stroke="#172741" stroke-width="7" stroke-linecap="round"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#95a8c4">
+      <text x="646" y="506">sha 4d0e38e0b0a2…</text>
+    </g>
+    <circle cx="880" cy="484" r="4" fill="#796ce7" opacity=".8"/>
+  </g>
+
+  <!-- legend -->
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#95a8c4">
+    <circle cx="72" cy="662" r="3.6" fill="#796ce7"/>
+    <text x="84" y="666">survived</text>
+    <circle cx="158" cy="662" r="3.6" fill="none" stroke="#ace6f6" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+    <text x="170" y="666">laundered</text>
+    <text x="930" y="666" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">illustrative scene</text>
+  </g>
+</svg>

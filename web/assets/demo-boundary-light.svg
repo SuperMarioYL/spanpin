@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="demoBoundaryTitle demoBoundaryDesc" data-palette="5692e6-786ae7-ace6f6-742c429b8798">
+  <title id="demoBoundaryTitle">doctor finds a readable pre/post pair in the synthetic sample</title>
+  <desc id="demoBoundaryDesc">A synthetic transcript with 15 spans, an auto compaction boundary at 2026-11-01 09:40, a 12-span pre snapshot captured at 09:39, and a readable 142-character summary. The panel returns GO.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fafe"/>
+      <stop offset="1" stop-color="#f3f7fd"/>
+    </linearGradient>
+    <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4372b4"/>
+      <stop offset="1" stop-color="#6e61d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="300" rx="12" fill="url(#bg)" stroke="#cbdef7"/>
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.6" fill="#556a88">SPANPIN DOCTOR</text>
+  <text x="732" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#556a88">synthetic sample</text>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif">
+    <text x="28" y="70" font-size="10.5" letter-spacing="1.4" fill="#556a88">TRANSCRIPT</text>
+    <text x="272" y="70" font-size="10.5" letter-spacing="1.4" fill="#556a88">PRE SNAPSHOT</text>
+    <text x="514" y="70" font-size="10.5" letter-spacing="1.4" fill="#556a88">POST SUMMARY</text>
+  </g>
+
+  <!-- transcript spans -->
+  <g>
+    <rect x="28" y="82" width="212" height="150" rx="8" fill="#f7fafe" stroke="#cbdef7"/>
+    <g stroke="#cbdef7" stroke-width="5" stroke-linecap="round">
+      <path d="M44 100 H210"/><path d="M44 114 H188"/><path d="M44 128 H204"/>
+      <path d="M44 142 H176"/><path d="M44 156 H198"/><path d="M44 170 H192"/>
+      <path d="M44 184 H182"/><path d="M44 198 H208"/>
+    </g>
+    <path d="M44 212 H210" stroke="#4372b4" stroke-width="5" stroke-linecap="round"/>
+    <path d="M132 82 V232" stroke="#59767f" stroke-width="1.3" stroke-dasharray="3 5"/>
+    <text x="132" y="244" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" fill="#59767f">09:40 boundary</text>
+    <text x="28" y="258" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#556a88">15 spans · 1 auto boundary</text>
+  </g>
+
+  <!-- arrow -->
+  <path d="M246 156 H266" stroke="#4372b4" stroke-width="1.4"/>
+  <path d="M260 151 L268 156 L260 161" fill="none" stroke="#4372b4" stroke-width="1.4"/>
+
+  <!-- pre snapshot -->
+  <g>
+    <rect x="274" y="82" width="212" height="150" rx="8" fill="#f3f7fd" stroke="#cbdef7"/>
+    <text x="292" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#59767f">pre-001.json</text>
+    <text x="292" y="130" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#131e30">captured 09:39:00.000Z</text>
+    <text x="292" y="148" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#556a88">before the boundary</text>
+    <g stroke="#6e61d4" stroke-width="4" stroke-linecap="round">
+      <path d="M292 168 H458"/><path d="M292 180 H438"/><path d="M292 192 H452"/>
+    </g>
+    <text x="292" y="216" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#6e61d4">12 spans · snapshot found</text>
+  </g>
+
+  <!-- arrow -->
+  <path d="M492 151 L500 156 L492 161" fill="none" stroke="#4372b4" stroke-width="1.4"/>
+
+  <!-- post summary -->
+  <g>
+    <rect x="512" y="82" width="220" height="150" rx="8" fill="#f7fafe" stroke="#cbdef7"/>
+    <text x="530" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#59767f">summary · readable</text>
+    <g stroke="#cbdef7" stroke-width="5" stroke-linecap="round">
+      <path d="M530 130 H704"/><path d="M530 144 H686"/><path d="M530 158 H698"/>
+      <path d="M530 172 H670"/><path d="M530 186 H694"/>
+    </g>
+    <text x="530" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#556a88">142 chars · sha 4d0e38e0…</text>
+  </g>
+
+  <!-- verdict pill -->
+  <rect x="28" y="268" width="704" height="20" rx="10" fill="none" stroke="#4372b4" stroke-opacity=".45"/>
+  <circle cx="48" cy="278" r="4" fill="url(#go)"/>
+  <text x="60" y="282" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#131e30">GO</text>
+  <text x="92" y="282" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#556a88">a readable pre/post pair exists at the latest boundary — synthetic input, not a production verdict</text>
+</svg>

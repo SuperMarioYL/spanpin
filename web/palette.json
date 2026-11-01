@@ -1,0 +1,38 @@
+{
+  "mode": "auto",
+  "id": "5692e6-786ae7-ace6f6-742c429b8798",
+  "identity": "https://github.com/supermarioyl/spanpin",
+  "primary": "#5692e6",
+  "secondary": "#786ae7",
+  "highlight": "#ace6f6",
+  "dark": {
+    "bg": "#050912",
+    "panel": "#0c131f",
+    "code": "#0a111d",
+    "ink": "#eefafd",
+    "muted": "#95a8c4",
+    "line": "#172741",
+    "primary": "#5692e6",
+    "secondary": "#796ce7",
+    "highlight": "#ace6f6",
+    "accent": "#5692e6",
+    "buttonStart": "#4677bc",
+    "buttonEnd": "#7365dd",
+    "buttonText": "#ffffff"
+  },
+  "light": {
+    "bg": "#f9fbfe",
+    "panel": "#f7fafe",
+    "code": "#f3f7fd",
+    "ink": "#131e30",
+    "muted": "#556a88",
+    "line": "#cbdef7",
+    "primary": "#4372b4",
+    "secondary": "#6e61d4",
+    "highlight": "#59767f",
+    "accent": "#4372b4",
+    "buttonStart": "#4677bc",
+    "buttonEnd": "#7365dd",
+    "buttonText": "#ffffff"
+  }
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="demoPinsTitle demoPinsDesc" data-palette="5692e6-786ae7-ace6f6-742c429b8798">
+  <title id="demoPinsTitle">Three constraints declared in the retention manifest</title>
+  <desc id="demoPinsDesc">A manifest with three pins recorded before the boundary: a pnpm migration rule, a backup confirmation rule and a UTC timestamp rule. Each pin has a normalized fingerprint and is deduplicated by text.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7fafe"/>
+      <stop offset="1" stop-color="#f3f7fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="300" rx="12" fill="url(#bg)" stroke="#cbdef7"/>
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" letter-spacing="1.6" fill="#556a88">.SPANPIN/MANIFEST.YAML</text>
+  <text x="732" y="34" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#556a88">3 pins</text>
+
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif">
+    <text x="28" y="66" font-size="10" letter-spacing="1.4" fill="#556a88">DECLARED BEFORE THE BOUNDARY</text>
+  </g>
+
+  <g>
+    <rect x="28" y="78" width="704" height="54" rx="8" fill="#f7fafe" stroke="#cbdef7"/>
+    <rect x="28" y="78" width="4" height="54" rx="2" fill="#6e61d4"/>
+    <text x="48" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#59767f">pin_e2d3</text>
+    <text x="120" y="100" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#131e30">Migration uses pnpm db:migrate, never hand-written SQL</text>
+    <text x="48" y="118" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">norm_sha e2d33eb6… · mode reinject</text>
+    <text x="700" y="100" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">1</text>
+  </g>
+  <g>
+    <rect x="28" y="142" width="704" height="54" rx="8" fill="#f7fafe" stroke="#cbdef7"/>
+    <rect x="28" y="142" width="4" height="54" rx="2" fill="#6e61d4"/>
+    <text x="48" y="164" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#59767f">pin_9b06</text>
+    <text x="120" y="164" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#131e30">Confirm a backup before deleting data</text>
+    <text x="48" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">norm_sha 9b06951a… · mode reinject</text>
+    <text x="700" y="164" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">2</text>
+  </g>
+  <g>
+    <rect x="28" y="206" width="704" height="54" rx="8" fill="#f7fafe" stroke="#cbdef7"/>
+    <rect x="28" y="206" width="4" height="54" rx="2" fill="#6e61d4"/>
+    <text x="48" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#59767f">pin_a83c</text>
+    <text x="120" y="228" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#131e30">Use UTC for every timestamp, never local time</text>
+    <text x="48" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">norm_sha a83c2ce3… · mode reinject</text>
+    <text x="700" y="228" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#556a88">3</text>
+  </g>
+
+  <text x="28" y="282" font-family="ui-sans-serif, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#556a88">Pins are declared by text; the same text pinned twice is deduplicated. Status is settled later, at the boundary.</text>
+</svg>
