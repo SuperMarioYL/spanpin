@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+  type Stats,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 
 /**
@@ -46,6 +55,14 @@ export class HookInstallError extends Error {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function lstatOrNull(path: string): Stats | null {
+  try {
+    return lstatSync(path);
+  } catch {
+    return null;
+  }
 }
 
 function quoteArg(path: string): string {
@@ -98,13 +115,26 @@ export function installHookScope(
 ): InstallResult {
   const path = settingsPathFor(scope, options.projectDir, options.claudeDir);
   const command = hookCommandFor(options.cliPath, options.nodePath);
-  const createdFile = !existsSync(path);
+
+  // A dotfile manager (stow, chezmoi, ...) commonly makes this settings path a
+  // symlink. Replacing the link with a regular file would silently detach the
+  // real config, so resolve the target first and write through the link.
+  const linkStat = lstatOrNull(path);
+  const createdFile = linkStat === null;
+  let targetPath = path;
+  if (linkStat?.isSymbolicLink()) {
+    try {
+      targetPath = realpathSync(path);
+    } catch {
+      throw new HookInstallError(`refusing to edit ${path}: dangling symlink`);
+    }
+  }
 
   let settings: Record<string, unknown> = {};
+  let raw = '';
   if (!createdFile) {
-    let raw: string;
     try {
-      raw = readFileSync(path, 'utf8');
+      raw = readFileSync(targetPath, 'utf8');
     } catch (error) {
       throw new HookInstallError(`cannot read ${path}: ${(error as Error).message}`);
     }
@@ -156,11 +186,15 @@ export function installHookScope(
     return { scope, path, status, createdFile, command };
   }
 
-  mkdirSync(dirname(path), { recursive: true });
-  const mode = createdFile ? 0o644 : statSync(path).mode & 0o777;
-  const tmp = `${path}.tmp-${process.pid}`;
+  mkdirSync(dirname(targetPath), { recursive: true });
+  const mode = createdFile ? 0o644 : statSync(targetPath).mode & 0o777;
+  // Keep the pre-install copy next to the real file before replacing it.
+  if (!createdFile) {
+    writeFileSync(`${targetPath}.bak`, raw, { mode });
+  }
+  const tmp = `${targetPath}.tmp-${process.pid}`;
   writeFileSync(tmp, `${JSON.stringify(nextSettings, null, 2)}\n`, { mode });
-  renameSync(tmp, path);
+  renameSync(tmp, targetPath);
 
   return { scope, path, status, createdFile, command };
 }

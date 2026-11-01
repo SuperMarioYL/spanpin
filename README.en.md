@@ -117,20 +117,25 @@ cd spanpin
 npm ci
 npm run build
 
-# 1. Read the boundary and decide whether a readable pre/post pair exists
+# 1. Load the synthetic pre snapshot (normally written by the PreCompact hook)
+mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f
+cp examples/synthetic-compacted-snapshot.json \
+  .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json
+
+# 2. Read the boundary and decide whether a readable pre/post pair exists
 node dist/cli.js doctor \
   --transcript examples/synthetic-compacted-session.jsonl \
   --project . --no-color
 
-# 2. Install the PreCompact snapshot hook (project settings only)
+# 3. Install the PreCompact snapshot hook (project settings only)
 node dist/cli.js init --scope project
 
-# 3. Pin three constraints
+# 4. Pin three constraints
 node dist/cli.js pin "迁移只用 pnpm db:migrate，不要手写 SQL"
 node dist/cli.js pin "删除数据前必须先确认备份"
 node dist/cli.js pin "所有时间戳统一用 UTC，不要用本地时区"
 
-# 4. Settle every pin; exit code is 1 when something is laundered
+# 5. Settle every pin; exit code is 1 when something is laundered
 node dist/cli.js audit \
   --transcript examples/synthetic-compacted-session.jsonl \
   --project . --no-color
@@ -147,7 +152,9 @@ The last lines of the expected output:
   exit 1 laundered spans found — these constraints are no longer in context
 ```
 
-`examples/synthetic-compacted-session.jsonl` is synthetic: the conversation and timeline are constructed. It demonstrates the pipeline, not real compaction behaviour.
+`examples/synthetic-compacted-session.jsonl` is synthetic: the conversation and timeline are constructed. `examples/synthetic-compacted-snapshot.json` is the matching synthetic pre snapshot (`captured_at` before the boundary); it stands in for the file the PreCompact hook writes in a real session. Both demonstrate the pipeline, not real compaction behaviour.
+
+`audit` only accepts a PreCompact snapshot taken **before** the boundary as the pre state. Without a snapshot, when the snapshot postdates the boundary, or when the boundary time is unparseable, it fails closed (exit code 3) and never reconstructs the pre state from the transcript.
 
 Against a real project:
 
@@ -167,7 +174,7 @@ spanpin audit
   <img src="./assets/demo.gif" alt="spanpin terminal demo: doctor returns GO, three pins are declared, audit reports 2 survived, 0 paraphrased and 1 laundered" width="860">
 </p>
 
-29 seconds, one window, using the bundled synthetic sample: `doctor` returns GO, three pins are declared, then `audit` reports 2 survived / 0 paraphrased / 1 laundered with exit code 1. The recording script is [`assets/demo.tape`](./assets/demo.tape); re-render it with `vhs assets/demo.tape`.
+29 seconds, one window, using the bundled synthetic sample and synthetic pre snapshot: `doctor` returns GO with a snapshot hit, three pins are declared, then `audit` settles 2 survived / 0 paraphrased / 1 laundered from that snapshot with exit code 1. The recording script is [`assets/demo.tape`](./assets/demo.tape); re-render it with `vhs assets/demo.tape`.
 
 Exact commands, full output, implementation version and limitations are recorded in [`docs/demo-results.json`](./docs/demo-results.json). The v0.2 recording will append `reinject` and `report --html`; this GIF does not include them.
 
@@ -192,8 +199,8 @@ Exit codes are script-friendly:
 | --- | --- |
 | `0` | Every evaluated pin has a verdict (paraphrased allowed) |
 | `1` | At least one laundered pin, or `doctor` returned NO-GO |
-| `2` | Usage/configuration error, or a v0.2 command was called |
-| `3` | Fail closed: no boundary record, or no readable summary after it |
+| `2` | Usage/configuration error (including unknown command, unknown option, and no arguments), or a v0.2 command was called |
+| `3` | Fail closed: no boundary record, no readable summary after it, or no usable pre-boundary snapshot |
 
 `audit --json` pipes straight into jq:
 
@@ -201,7 +208,11 @@ Exit codes are script-friendly:
 {
   "session": "8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f",
   "boundary": { "at": "2026-11-01T09:40:00.000Z", "trigger": "auto" },
-  "pre": { "source": "transcript", "span_count": 12 },
+  "pre": {
+    "source": "snapshot",
+    "path": ".spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json",
+    "span_count": 12
+  },
   "post": { "chars": 142, "summary_sha": "4d0e38e0…" },
   "counts": { "survived": 2, "paraphrased": 0, "laundered": 1, "skipped": 0 },
   "exit_code": 1
@@ -218,7 +229,7 @@ Everything is deterministic. No model, no network:
 4. **`paraphrased`**: not present verbatim, but recall ≥ 0.75.
 5. **`laundered`**: recall < 0.75. Evidence prefers the closest post sentence; when overlap is too thin it says `no matching span in post state`.
 
-If a pin was never in the pre state — for example, it was declared for another session — audit marks it `skipped` instead of calling it laundered. The pre state prefers the latest PreCompact snapshot before the boundary; without one, it falls back to the transcript context after the previous summary and before this boundary.
+If a pin was never in the pre state — for example, it was declared for another session — audit marks it `skipped` instead of calling it laundered. The pre state is only the latest PreCompact snapshot at or before the boundary; without one, when the snapshot postdates the boundary, or when the boundary time is unparseable, audit fails closed with exit code 3 and never reconstructs the pre state from the transcript.
 
 The threshold is public and reproducible, which also means it can be wrong: a heavy rewrite can land in `paraphrased`, and short text can produce accidental overlap. v0.1 does not hide that behind an LLM.
 

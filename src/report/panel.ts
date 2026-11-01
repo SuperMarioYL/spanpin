@@ -29,7 +29,7 @@ export interface AuditReport {
   boundaryAt: string | null;
   boundaryUuid: string | null;
   trigger: string;
-  preSource: 'snapshot' | 'transcript';
+  preSource: 'snapshot';
   prePath: string | null;
   preSpanCount: number;
   postChars: number;

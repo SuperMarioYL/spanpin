@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join } from 'node:path';
 import {
   HOOK_MARKER,
   hookCommandFor,
@@ -68,22 +75,20 @@ describe('installHooks', () => {
       const opts = options(root);
       const path = settingsPathFor('project', opts.projectDir, opts.claudeDir);
       mkdirSync(join(opts.projectDir, '.claude'), { recursive: true });
-      writeFileSync(
-        path,
-        JSON.stringify(
-          {
-            permissions: { allow: ['Bash(ls:*)'] },
-            hooks: {
-              PreCompact: [
-                { matcher: 'auto', hooks: [{ type: 'command', command: 'echo user-hook' }] },
-              ],
-              Stop: [{ hooks: [{ type: 'command', command: 'echo stop' }] }],
-            },
+      const original = JSON.stringify(
+        {
+          permissions: { allow: ['Bash(ls:*)'] },
+          hooks: {
+            PreCompact: [
+              { matcher: 'auto', hooks: [{ type: 'command', command: 'echo user-hook' }] },
+            ],
+            Stop: [{ hooks: [{ type: 'command', command: 'echo stop' }] }],
           },
-          null,
-          2,
-        ),
+        },
+        null,
+        2,
       );
+      writeFileSync(path, original);
 
       installHooks(opts);
       const settings = readSettings(path);
@@ -91,6 +96,46 @@ describe('installHooks', () => {
       expect(precompactEntries(settings)).toHaveLength(2);
       expect(JSON.stringify(settings)).toContain('echo user-hook');
       expect(JSON.stringify(settings)).toContain('echo stop');
+      expect(readFileSync(`${path}.bak`, 'utf8')).toBe(original);
+    } finally {
+      removeDir(root);
+    }
+  });
+
+  it('writes through a symlinked settings file instead of replacing the link', () => {
+    const root = createTempDir();
+    try {
+      const opts = options(root);
+      const realPath = join(root, 'dotfiles', 'settings.json');
+      mkdirSync(dirname(realPath), { recursive: true });
+      const original = JSON.stringify({ permissions: { allow: ['Bash(ls:*)'] } }, null, 2);
+      writeFileSync(realPath, original);
+
+      const linkPath = settingsPathFor('project', opts.projectDir, opts.claudeDir);
+      mkdirSync(dirname(linkPath), { recursive: true });
+      symlinkSync(realPath, linkPath);
+
+      const results = installHooks(opts);
+      expect(results[0]).toMatchObject({ status: 'added', createdFile: false });
+      expect(lstatSync(linkPath).isSymbolicLink()).toBe(true);
+      expect(readFileSync(realPath, 'utf8')).toContain(HOOK_MARKER);
+      expect(readSettings(realPath).permissions).toEqual({ allow: ['Bash(ls:*)'] });
+      expect(readFileSync(`${realPath}.bak`, 'utf8')).toBe(original);
+    } finally {
+      removeDir(root);
+    }
+  });
+
+  it('refuses to edit a dangling settings symlink', () => {
+    const root = createTempDir();
+    try {
+      const opts = options(root);
+      const linkPath = settingsPathFor('project', opts.projectDir, opts.claudeDir);
+      mkdirSync(dirname(linkPath), { recursive: true });
+      symlinkSync(join(root, 'missing', 'settings.json'), linkPath);
+
+      expect(() => installHooks(opts)).toThrow(/dangling symlink/);
+      expect(lstatSync(linkPath).isSymbolicLink()).toBe(true);
     } finally {
       removeDir(root);
     }

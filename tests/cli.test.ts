@@ -11,6 +11,7 @@ import {
   createTempDir,
   removeDir,
   runCli,
+  summaryRecord,
   userRecord,
   writeJsonl,
 } from './helpers.js';
@@ -254,10 +255,64 @@ describe('audit', () => {
     }
   }
 
+  async function seedSnapshot(project: string): Promise<void> {
+    await writePreCompactSnapshot(
+      {
+        trigger: 'auto',
+        customInstructions: null,
+        sessionId: SESSION,
+        transcriptPath: FIXTURE,
+        cwd: project,
+      },
+      // Captured just before the boundary; the hook sees that boundary as a
+      // future/replayed one and snapshots the context that precedes it.
+      { projectDir: project, now: new Date('2026-11-01T09:30:00.000Z') },
+    );
+  }
+
+  function writeSnapshotSpan(
+    project: string,
+    capturedAt: string,
+    text: string,
+    transcriptPath: string,
+  ): void {
+    const dir = snapshotDir(project, SESSION);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'pre-001.json'),
+      JSON.stringify({
+        version: 1,
+        session: SESSION,
+        trigger: 'auto',
+        captured_at: capturedAt,
+        transcript_path: transcriptPath,
+        cwd: project,
+        span_count: 1,
+        custom_instructions: null,
+        spans: [
+          {
+            uuid: 'snap-1',
+            parentUuid: null,
+            sessionId: SESSION,
+            timestamp: null,
+            role: 'user',
+            text,
+            recordIndex: 0,
+            recordType: 'user',
+            isCompactSummary: false,
+            isHumanPrompt: true,
+            isMeta: false,
+          },
+        ],
+      }),
+    );
+  }
+
   it('reports 2 survived and 1 laundered with exit code 1', async () => {
     const project = tempProject();
     try {
       await pinThree(project);
+      await seedSnapshot(project);
       const result = await runCli(
         ['audit', '--transcript', FIXTURE, '--project', project, '--no-color'],
         { cwd: project },
@@ -285,6 +340,7 @@ describe('audit', () => {
     const project = tempProject();
     try {
       await pinThree(project);
+      await seedSnapshot(project);
       const result = await runCli(
         ['audit', '--transcript', FIXTURE, '--project', project, '--json'],
         { cwd: project },
@@ -293,46 +349,18 @@ describe('audit', () => {
         counts: Record<string, number>;
         exit_code: number;
         boundary: { trigger: string };
-        pre: { source: string; span_count: number };
+        pre: { source: string; path: string | null; span_count: number };
         pins: Array<{ status: string; located_in_pre: boolean }>;
       };
       expect(result.code).toBe(1);
       expect(report.exit_code).toBe(1);
       expect(report.counts).toEqual({ survived: 2, paraphrased: 0, laundered: 1, skipped: 0 });
       expect(report.boundary.trigger).toBe('auto');
-      expect(report.pre.source).toBe('transcript');
+      expect(report.pre.source).toBe('snapshot');
+      expect(report.pre.path).toBe(`.spanpin/runs/${SESSION}/pre-001.json`);
       expect(report.pre.span_count).toBe(12);
       expect(report.pins.filter((pin) => pin.status === 'laundered')).toHaveLength(1);
       expect(report.pins.every((pin) => pin.located_in_pre)).toBe(true);
-    } finally {
-      removeDir(project);
-    }
-  });
-
-  it('uses a pre-boundary snapshot when one exists', async () => {
-    const project = tempProject();
-    try {
-      await pinThree(project);
-      await writePreCompactSnapshot(
-        {
-          trigger: 'auto',
-          customInstructions: null,
-          sessionId: SESSION,
-          transcriptPath: FIXTURE,
-          cwd: project,
-        },
-        { projectDir: project, now: new Date('2026-11-01T09:30:00.000Z') },
-      );
-      expect(existsSync(snapshotDir(project, SESSION))).toBe(true);
-
-      const result = await runCli(
-        ['audit', '--transcript', FIXTURE, '--project', project, '--json'],
-        { cwd: project },
-      );
-      const report = JSON.parse(result.stdout) as { pre: { source: string; path: string } };
-      expect(result.code).toBe(1);
-      expect(report.pre.source).toBe('snapshot');
-      expect(report.pre.path).toBe(`.spanpin/runs/${SESSION}/pre-001.json`);
     } finally {
       removeDir(project);
     }
@@ -342,6 +370,7 @@ describe('audit', () => {
     const project = tempProject();
     try {
       await runCli(['pin', '完全不在本会话里的约束', '--project', project], { cwd: project });
+      await seedSnapshot(project);
       const result = await runCli(
         ['audit', '--transcript', FIXTURE, '--project', project, '--no-color'],
         { cwd: project },
@@ -363,6 +392,49 @@ describe('audit', () => {
       );
       expect(result.code).toBe(2);
       expect(result.stderr).toContain('no pins declared');
+    } finally {
+      removeDir(project);
+    }
+  });
+
+  it('fails closed at exit code 3 when no pre-boundary snapshot exists', async () => {
+    const project = tempProject();
+    try {
+      await pinThree(project);
+      const result = await runCli(
+        ['audit', '--transcript', FIXTURE, '--project', project, '--no-color'],
+        { cwd: project },
+      );
+      expect(result.code).toBe(3);
+      expect(result.stdout).toContain('NO-GO');
+      expect(result.stdout).toContain('no pre-compaction snapshot');
+      expect(result.stdout).toContain('no transcript reconstruction');
+      expect(loadManifest(project).boundaries).toHaveLength(0);
+    } finally {
+      removeDir(project);
+    }
+  });
+
+  it('fails closed when the boundary has no timestamp even with a snapshot present', async () => {
+    const project = tempProject();
+    try {
+      await runCli(['pin', 'post-only rule', '--project', project], { cwd: project });
+      const transcript = writeJsonl(project, 'untimestamped.jsonl', [
+        userRecord({ uuid: 'u1', timestamp: '2026-11-01T09:00:00.000Z' }, 'hello'),
+        boundaryRecord({ uuid: 'b1', timestamp: '' }),
+        summaryRecord({ uuid: 's1', timestamp: '2026-11-01T09:41:00.000Z' }, 'post-only rule'),
+      ]);
+      // A post-boundary snapshot that contains the pin must not become the pre state.
+      writeSnapshotSpan(project, '2026-11-01T10:00:00.000Z', 'post-only rule', transcript);
+
+      const result = await runCli(
+        ['audit', '--transcript', transcript, '--project', project, '--no-color'],
+        { cwd: project },
+      );
+      expect(result.code).toBe(3);
+      expect(result.stdout).toContain('NO-GO');
+      expect(result.stdout).toContain('no usable timestamp');
+      expect(result.stdout).not.toContain('1 survived');
     } finally {
       removeDir(project);
     }
@@ -444,6 +516,20 @@ describe('hook precompact', () => {
     } finally {
       removeDir(project);
     }
+  });
+});
+
+describe('usage errors', () => {
+  it('maps unknown command, unknown option and no arguments to exit code 2', async () => {
+    for (const args of [['bogus'], ['--bogus'], []]) {
+      const result = await runCli(args);
+      expect(result.code, `args: ${JSON.stringify(args)}`).toBe(2);
+    }
+  });
+
+  it('keeps help and version at exit code 0', async () => {
+    expect((await runCli(['--help'])).code).toBe(0);
+    expect((await runCli(['--version'])).code).toBe(0);
   });
 });
 

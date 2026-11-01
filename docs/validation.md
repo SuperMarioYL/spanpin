@@ -59,8 +59,10 @@
 
 - 输入：`examples/synthetic-compacted-session.jsonl`
 - 会话：15 个 span，1 个 `type:"system"` / `subtype:"compact_boundary"`，142 字 summary
-- `doctor`：GO，边界时间 `2026-11-01T09:40:00.000Z`，pre 12 spans，summary 可读
+- pre 快照：`examples/synthetic-compacted-snapshot.json`，`captured_at` 为 `2026-11-01T09:39:00.000Z`（早于 09:40 边界），12 个 span；audit 只接受这种边界前快照，不做事后重建
+- `doctor`：GO，边界时间 `2026-11-01T09:40:00.000Z`，pre snapshot 12 spans，summary 可读
 - `pin` × 3 后 `audit`：2 survived、0 paraphrased、1 laundered，退出码 1
+- 未提供快照时 `audit`：NO-GO，退出码 3
 - 完整命令与原始输出：[`docs/demo-results.json`](./demo-results.json)
 
 ### 4.2 真实 transcript（拒绝放行）
@@ -71,8 +73,8 @@
 
 ### 4.3 测试
 
-- `npm test`：8 个测试文件、95 个测试全部通过
-- 覆盖：transcript 解析、边界检测、summary 配对、manifest 读写与去重、三值判定、token 召回阈值、hook 安装幂等性、PreCompact 快照、CLI 退出码、JSON 输出、m3 stub 边界
+- `npm test`：8 个测试文件、102 个测试全部通过
+- 覆盖：transcript 解析、边界检测、summary 配对、manifest 读写与去重、三值判定、token 召回阈值、hook 安装幂等性、符号链接 settings 写入与 `.bak`、PreCompact 快照、边界前快照选择（缺失/不可解析边界时间一律拒绝）、CLI 退出码（含未知命令/参数映射为 2）、JSON 输出、m3 stub 边界
 
 ## 5. m1 门结论
 
@@ -95,7 +97,10 @@ node dist/cli.js pin "迁移只用 pnpm db:migrate，不要手写 SQL"
 node dist/cli.js pin "删除数据前必须先确认备份"
 node dist/cli.js pin "所有时间戳统一用 UTC，不要用本地时区"
 
-# 3. 压缩后的三分支判定；有 laundered 时退出码为 1
+# 3. 载入合成 pre 快照，再对压缩后的 transcript 做三分支判定；有 laundered 时退出码为 1
+mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f
+cp examples/synthetic-compacted-snapshot.json \
+  .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json
 node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color
 
 # 4. 测试

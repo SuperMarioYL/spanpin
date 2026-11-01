@@ -163,19 +163,27 @@ async function commandAudit(options: CliOptions, runtime: CliRuntime): Promise<n
     return EXIT_FAIL_CLOSED;
   }
 
-  const snapshots = listSnapshots(projectDir, transcript.sessionId);
   const snapshot = selectSnapshotBefore(projectDir, transcript.sessionId, pair.boundary.timestamp);
-  let preSpans = pair.preSpans;
-  let preSource: 'snapshot' | 'transcript' = 'transcript';
-  let prePath: string | null = null;
-  if (snapshot) {
-    const snapshotBody = readSnapshot(snapshot.path);
-    if (snapshotBody && snapshotBody.spans.length > 0) {
-      preSpans = snapshotBody.spans;
-      preSource = 'snapshot';
-      prePath = displayPath(projectDir, snapshot.path);
+  const snapshotBody = snapshot ? readSnapshot(snapshot.path) : null;
+  if (!snapshot || !snapshotBody || snapshotBody.spans.length === 0) {
+    // Without a snapshot that provably precedes the boundary there is no honest
+    // pre state. Reconstructing it from the transcript would silently audit the
+    // post-compaction summary instead (out of scope for v0.1), so fail closed.
+    const boundaryMs = pair.boundary.timestamp ? Date.parse(pair.boundary.timestamp) : Number.NaN;
+    const reason = Number.isFinite(boundaryMs)
+      ? `no pre-compaction snapshot for session ${transcript.sessionId} at or before ${pair.boundary.timestamp}`
+      : `compact boundary at ${pair.boundary.timestamp ?? 'unknown time'} has no usable timestamp`;
+    const message = `${reason}; run the PreCompact hook before compacting (no transcript reconstruction)`;
+    if (options.json) {
+      runtime.stdout(`${JSON.stringify({ tool: 'spanpin', version: pkg.version, error: 'no_pre_snapshot', message }, null, 2)}\n`);
+    } else {
+      runtime.stdout(`spanpin audit\n  NO-GO  ${message}\n`);
     }
+    return EXIT_FAIL_CLOSED;
   }
+
+  const preSpans = snapshotBody.spans;
+  const prePath = displayPath(projectDir, snapshot.path);
 
   const preText = spansToText(preSpans);
   const postText = pair.summary.text;
@@ -219,7 +227,7 @@ async function commandAudit(options: CliOptions, runtime: CliRuntime): Promise<n
     boundaryAt: pair.boundary.timestamp,
     boundaryUuid: pair.boundary.uuid,
     trigger: pair.boundary.trigger,
-    preSource,
+    preSource: 'snapshot',
     prePath,
     preSpanCount: preSpans.length,
     postChars: postText.length,
@@ -240,14 +248,14 @@ async function commandAudit(options: CliOptions, runtime: CliRuntime): Promise<n
   });
 
   if (options.json) {
-    runtime.stdout(`${JSON.stringify(auditToJson(report, snapshot ? true : snapshots.length > 0), null, 2)}\n`);
+    runtime.stdout(`${JSON.stringify(auditToJson(report), null, 2)}\n`);
   } else {
     runtime.stdout(renderAuditPanel(report, { color: colorOf(options, runtime) }));
   }
   return exitCode;
 }
 
-function auditToJson(report: AuditReport, snapshotAvailable: boolean): Record<string, unknown> {
+function auditToJson(report: AuditReport): Record<string, unknown> {
   return {
     tool: 'spanpin',
     version: pkg.version,
@@ -262,7 +270,7 @@ function auditToJson(report: AuditReport, snapshotAvailable: boolean): Record<st
       source: report.preSource,
       path: report.prePath,
       span_count: report.preSpanCount,
-      snapshot_available: snapshotAvailable,
+      snapshot_available: true,
     },
     post: { chars: report.postChars, summary_sha: report.postSha },
     pins: report.rows.map((row) => ({
@@ -565,7 +573,12 @@ export async function main(argv: string[], overrides: Partial<CliRuntime> = {}):
   try {
     await program.parseAsync(argv, { from: 'node' });
   } catch (error) {
-    if (error instanceof CommanderError) return error.exitCode;
+    if (error instanceof CommanderError) {
+      // Commander reports help/version through a zero exit code; every other
+      // commander error (unknown command, unknown option, no arguments) is a
+      // usage error. Map those to EXIT_USAGE so the documented table holds.
+      return error.exitCode === 0 ? EXIT_OK : EXIT_USAGE;
+    }
     runtime.stderr(`spanpin: ${(error as Error).message}\n`);
     return EXIT_USAGE;
   }

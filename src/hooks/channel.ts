@@ -134,6 +134,11 @@ export function listSnapshots(projectDir: string, session: string): SnapshotMeta
 /**
  * The newest snapshot taken at or before the boundary. A snapshot from after the
  * boundary describes the post state and must not be used as the "before" side.
+ *
+ * When the boundary time is unknown or unparseable there is no way to prove that
+ * any snapshot precedes it, so the result is null. Falling back to the newest
+ * snapshot would turn a post-boundary snapshot into a fake pre-state and report
+ * pins as survived that were never present before compaction.
  */
 export function selectSnapshotBefore(
   projectDir: string,
@@ -141,14 +146,14 @@ export function selectSnapshotBefore(
   boundaryTimestamp: string | null,
 ): SnapshotMeta | null {
   const snapshots = listSnapshots(projectDir, session);
-  if (snapshots.length === 0) return null;
-  if (!boundaryTimestamp) return snapshots[snapshots.length - 1]!;
+  if (snapshots.length === 0 || !boundaryTimestamp) return null;
   const boundaryMs = Date.parse(boundaryTimestamp);
-  if (!Number.isFinite(boundaryMs)) return snapshots[snapshots.length - 1]!;
+  if (!Number.isFinite(boundaryMs)) return null;
   let selected: SnapshotMeta | null = null;
   for (const snapshot of snapshots) {
     const capturedMs = Date.parse(snapshot.capturedAt);
-    if (!Number.isFinite(capturedMs) || capturedMs <= boundaryMs) selected = snapshot;
+    if (!Number.isFinite(capturedMs)) continue;
+    if (capturedMs <= boundaryMs) selected = snapshot;
   }
   return selected;
 }

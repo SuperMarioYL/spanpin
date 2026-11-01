@@ -12,19 +12,25 @@
   },
   "input": {
     "example_transcript": "examples/synthetic-compacted-session.jsonl",
+    "example_pre_snapshot": "examples/synthetic-compacted-snapshot.json",
     "session_id": "8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f",
-    "note": "Synthetic Claude Code transcript: 15 conversation spans, one auto compact_boundary at 2026-11-01T09:40:00Z, and a 142-character compact summary. No real compacted session existed on the build machine (see docs/validation.md), so this file is the only demo input. It is labelled synthetic wherever it is shown."
+    "note": "Synthetic Claude Code transcript: 15 conversation spans, one auto compact_boundary at 2026-11-01T09:40:00Z, and a 142-character compact summary. The synthetic pre snapshot captures the 12 spans that precede the boundary at 2026-11-01T09:39:00Z. No real compacted session existed on the build machine (see docs/validation.md), so these files are the only demo input. They are labelled synthetic wherever shown."
   },
   "commands": [
     {
       "command": "npm run build",
       "exit_code": 0,
-      "output": "ESM dist/cli.js 53.36 KB"
+      "output": "ESM dist/cli.js 55.26 KB"
+    },
+    {
+      "command": "mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f && cp examples/synthetic-compacted-snapshot.json .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json",
+      "exit_code": 0,
+      "output": "seeded the synthetic pre snapshot (captured_at 2026-11-01T09:39:00.000Z, before the 09:40 boundary); audit does not reconstruct a missing pre state from the transcript"
     },
     {
       "command": "node dist/cli.js doctor --transcript examples/synthetic-compacted-session.jsonl --project . --no-color",
       "exit_code": 0,
-      "output": "spanpin doctor\n  transcript  examples/synthetic-compacted-session.jsonl\n  source      explicit\n  session     8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  spans       15\n  boundary    2026-11-01T09:40:00.000Z · auto · 1a00000d-0000-4000-8000-00000000000d\n  pre state   transcript · 12 spans\n  snapshot    missing (PreCompact hook has not run for this session)\n  summary     readable · 142 chars\n  pins        0 declared · 0 located in pre\n\n  GO   a readable pre/post pair exists at the latest boundary"
+      "output": "spanpin doctor\n  transcript  examples/synthetic-compacted-session.jsonl\n  source      explicit\n  session     8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  spans       15\n  boundary    2026-11-01T09:40:00.000Z · auto · 1a00000d-0000-4000-8000-00000000000d\n  pre state   snapshot · .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json · 12 spans\n  snapshot    found\n  summary     readable · 142 chars\n  pins        0 declared · 0 located in pre\n\n  GO   a readable pre/post pair exists at the latest boundary"
     },
     {
       "command": "node dist/cli.js pin \"迁移只用 pnpm db:migrate，不要手写 SQL\" --project .",
@@ -44,7 +50,7 @@
     {
       "command": "node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color",
       "exit_code": 1,
-      "output": "spanpin audit\n  session    8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  boundary   2026-11-01T09:40:00.000Z (auto) · 1a00000d-0000-4000-8000-00000000000d\n  pre        transcript · 12 spans\n  post       summary · 142 chars · sha 4d0e38e0b0a2…\n\n  ✓ survived    pin_e2d3   迁移只用 pnpm db:migrate，不要手写 SQL\n                ↳ verbatim match: 迁移只用 pnpm db:migrate，不要手写 SQL。\n  ✓ survived    pin_9b06   删除数据前必须先确认备份\n                ↳ verbatim match: 删除数据前必须先确认备份。\n  ✗ laundered   pin_a83c   所有时间戳统一用 UTC，不要用本地时区\n                ↳ not in post state: no matching span in post state\n\n  2 survived · 0 paraphrased · 1 laundered\n  exit 1 laundered spans found — these constraints are no longer in context"
+      "output": "spanpin audit\n  session    8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f\n  boundary   2026-11-01T09:40:00.000Z (auto) · 1a00000d-0000-4000-8000-00000000000d\n  pre        snapshot · .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json · 12 spans\n  post       summary · 142 chars · sha 4d0e38e0b0a2…\n\n  ✓ survived    pin_e2d3   迁移只用 pnpm db:migrate，不要手写 SQL\n                ↳ verbatim match: 迁移只用 pnpm db:migrate，不要手写 SQL。\n  ✓ survived    pin_9b06   删除数据前必须先确认备份\n                ↳ verbatim match: 删除数据前必须先确认备份。\n  ✗ laundered   pin_a83c   所有时间戳统一用 UTC，不要用本地时区\n                ↳ not in post state: no matching span in post state\n\n  2 survived · 0 paraphrased · 1 laundered\n  exit 1 laundered spans found — these constraints are no longer in context"
     }
   ],
   "audit_json": {
@@ -58,10 +64,10 @@
       "trigger": "auto"
     },
     "pre": {
-      "source": "transcript",
-      "path": null,
+      "source": "snapshot",
+      "path": ".spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json",
       "span_count": 12,
-      "snapshot_available": false
+      "snapshot_available": true
     },
     "post": {
       "chars": 142,
@@ -114,7 +120,7 @@
     "command": "npm test",
     "runner": "vitest 2.1.9",
     "files": 8,
-    "passed": 95,
+    "passed": 102,
     "failed": 0,
     "typecheck": "tsc --noEmit, exit 0"
   },
@@ -131,6 +137,7 @@
   },
   "limitations": [
     "The demo input is synthetic; no real auto-compaction pre/post pair was available on the build machine.",
+    "The demo seeds a synthetic pre snapshot. In a real session that file is written by the PreCompact hook; audit fails closed (exit 3) when no snapshot provably precedes the boundary, and never reconstructs the pre state from the transcript.",
     "m1 is implemented at the code level; its research gate (two dated lost-constraint reports and five interviews) is still open.",
     "m3 is not implemented: `reinject` and `report --html` print a v0.2 notice and exit 2.",
     "Only Claude Code transcripts are supported; Codex and OpenAI Responses compaction are out of scope.",

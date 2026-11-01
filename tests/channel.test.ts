@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   listSnapshots,
@@ -159,6 +159,56 @@ describe('snapshots', () => {
       );
       expect(selectSnapshotBefore(project, SESSION, '2026-11-01T08:00:00.000Z')).toBeNull();
       expect(selectSnapshotBefore(project, 'missing-session', null)).toBeNull();
+    } finally {
+      removeDir(root);
+    }
+  });
+
+  it('returns null when the boundary time cannot prove a snapshot precedes it', async () => {
+    const root = createTempDir();
+    try {
+      const { project, transcript } = fixture(root);
+      await writePreCompactSnapshot(
+        {
+          trigger: 'auto',
+          customInstructions: null,
+          sessionId: SESSION,
+          transcriptPath: transcript,
+          cwd: project,
+        },
+        { projectDir: project, now: new Date('2026-11-01T09:00:00.000Z') },
+      );
+
+      expect(selectSnapshotBefore(project, SESSION, null)).toBeNull();
+      expect(selectSnapshotBefore(project, SESSION, '')).toBeNull();
+      expect(selectSnapshotBefore(project, SESSION, 'not-a-timestamp')).toBeNull();
+    } finally {
+      removeDir(root);
+    }
+  });
+
+  it('never selects a snapshot whose captured_at is unparseable', () => {
+    const root = createTempDir();
+    try {
+      const project = join(root, 'repo');
+      const dir = snapshotDir(project, SESSION);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'pre-001.json'),
+        JSON.stringify({
+          version: 1,
+          session: SESSION,
+          trigger: 'auto',
+          captured_at: 'sometime',
+          transcript_path: null,
+          cwd: null,
+          span_count: 1,
+          custom_instructions: null,
+          spans: [{ uuid: 'u1', role: 'user', text: 'post-boundary pin' }],
+        }),
+      );
+
+      expect(selectSnapshotBefore(project, SESSION, '2026-11-01T09:30:00.000Z')).toBeNull();
     } finally {
       removeDir(root);
     }

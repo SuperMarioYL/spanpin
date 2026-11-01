@@ -117,20 +117,25 @@ cd spanpin
 npm ci
 npm run build
 
-# 1. 读压缩边界，判断有没有可读的 pre/post 对
+# 1. 载入合成 pre 快照（真实使用中由 PreCompact hook 写入）
+mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f
+cp examples/synthetic-compacted-snapshot.json \
+  .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json
+
+# 2. 读压缩边界，判断有没有可读的 pre/post 对
 node dist/cli.js doctor \
   --transcript examples/synthetic-compacted-session.jsonl \
   --project . --no-color
 
-# 2. 安装 PreCompact 快照 hook（只写项目级配置）
+# 3. 安装 PreCompact 快照 hook（只写项目级配置）
 node dist/cli.js init --scope project
 
-# 3. 钉住三条约束
+# 4. 钉住三条约束
 node dist/cli.js pin "迁移只用 pnpm db:migrate，不要手写 SQL"
 node dist/cli.js pin "删除数据前必须先确认备份"
 node dist/cli.js pin "所有时间戳统一用 UTC，不要用本地时区"
 
-# 4. 逐条结算；有 laundered 时退出码为 1
+# 5. 逐条结算；有 laundered 时退出码为 1
 node dist/cli.js audit \
   --transcript examples/synthetic-compacted-session.jsonl \
   --project . --no-color
@@ -147,7 +152,9 @@ node dist/cli.js audit \
   exit 1 laundered spans found — these constraints are no longer in context
 ```
 
-`examples/synthetic-compacted-session.jsonl` 是合成样本，会话与时间线都是构造的。它用来演示管线，不代表真实压缩行为。
+`examples/synthetic-compacted-session.jsonl` 是合成样本，会话与时间线都是构造的。`examples/synthetic-compacted-snapshot.json` 是对应的合成 pre 快照（`captured_at` 早于边界），用来代替真实会话里由 PreCompact hook 写下的文件。它们只用来演示管线，不代表真实压缩行为。
+
+`audit` 只接受**边界之前**的 PreCompact 快照作为 pre 状态。没有快照、快照晚于边界、或边界时间不可解析时，它一律 fail closed（退出码 3），不会从 transcript 事后拼出 pre 状态。
 
 在真实项目里使用时：
 
@@ -167,7 +174,7 @@ spanpin audit
   <img src="./assets/demo.gif" alt="spanpin 终端演示：doctor 判 GO，pin 三条约束，audit 得到 2 survived / 0 paraphrased / 1 laundered" width="860">
 </p>
 
-29 秒，单窗口，输入是仓库里的合成样本：`doctor` 先判 GO，随后三条 pin，最后 `audit` 输出 2 survived / 0 paraphrased / 1 laundered，退出码 1。录制脚本在 [`assets/demo.tape`](./assets/demo.tape)，可用 `vhs assets/demo.tape` 重录。
+29 秒，单窗口，输入是仓库里的合成样本与合成 pre 快照：`doctor` 先判 GO 并显示 snapshot 命中，随后三条 pin，最后 `audit` 从该快照结算出 2 survived / 0 paraphrased / 1 laundered，退出码 1。录制脚本在 [`assets/demo.tape`](./assets/demo.tape)，可用 `vhs assets/demo.tape` 重录。
 
 原始命令、完整输出、实现版本与限制都记录在 [`docs/demo-results.json`](./docs/demo-results.json)。v0.2 录制会把 `reinject` 与 `report --html` 接在后面；本版本的 GIF 不包含这两个步骤。
 
@@ -192,8 +199,8 @@ spanpin audit
 | --- | --- |
 | `0` | 所有被评估的 pin 都有结论（可能有 paraphrased） |
 | `1` | 存在 laundered，或 `doctor` 判 NO-GO |
-| `2` | 用法 / 配置错误，或调用了 v0.2 命令 |
-| `3` | fail closed：没有边界记录，或边界后没有可读 summary |
+| `2` | 用法 / 配置错误（含未知命令、未知参数、无参数），或调用了 v0.2 命令 |
+| `3` | fail closed：没有边界记录、边界后没有可读 summary，或没有边界前可用的 pre 快照 |
 
 `audit --json` 输出可以直接接 jq：
 
@@ -201,7 +208,11 @@ spanpin audit
 {
   "session": "8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f",
   "boundary": { "at": "2026-11-01T09:40:00.000Z", "trigger": "auto" },
-  "pre": { "source": "transcript", "span_count": 12 },
+  "pre": {
+    "source": "snapshot",
+    "path": ".spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json",
+    "span_count": 12
+  },
   "post": { "chars": 142, "summary_sha": "4d0e38e0…" },
   "counts": { "survived": 2, "paraphrased": 0, "laundered": 1, "skipped": 0 },
   "exit_code": 1
@@ -218,7 +229,7 @@ spanpin audit
 4. **`paraphrased`**：不在 post 中原样出现，但召回率 ≥ 0.75。
 5. **`laundered`**：召回率 < 0.75。证据优先给最接近的 post 句子；重叠太少时明确写 `no matching span in post state`。
 
-如果某条 pin 在 pre 状态里根本不存在（比如它是为别的会话声明的），audit 会标成 `skipped`，而不是误判成 laundered。pre 状态优先取边界之前最近一次 PreCompact 快照；没有快照时，退回到 transcript 中「上一个 summary 之后、本边界之前」的上下文。
+如果某条 pin 在 pre 状态里根本不存在（比如它是为别的会话声明的），audit 会标成 `skipped`，而不是误判成 laundered。pre 状态只取边界之前最近一次 PreCompact 快照；没有快照、快照晚于边界、或边界时间不可解析时，audit 一律以退出码 3 fail closed，不会从 transcript 事后重建 pre 状态。
 
 这意味着阈值是公开的、可复现的，也意味着它会误判：大幅改写的约束可能落进 `paraphrased`，短文本也可能产生偶然重叠。v0.1 不用 LLM 掩盖这个问题。
 
