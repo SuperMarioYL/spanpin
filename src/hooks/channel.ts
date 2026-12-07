@@ -89,6 +89,13 @@ export function snapshotDir(projectDir: string, session: string): string {
   return join(runsDir(projectDir), safeSessionId(session));
 }
 
+/**
+ * A snapshot is only usable if every span still carries readable text. The
+ * writer never emits an empty span (toSpan drops blank text), so a snapshot
+ * that does is corrupt or from an unknown producer: accepting it would either
+ * crash the audit on `span.text.trim()` or degrade it to an empty pre state.
+ * Returning null makes the caller take its fail-closed path.
+ */
 export function readSnapshot(path: string): PreSnapshot | null {
   if (!existsSync(path)) return null;
   try {
@@ -97,6 +104,10 @@ export function readSnapshot(path: string): PreSnapshot | null {
     if (!Array.isArray(parsed['spans'])) return null;
     if (typeof parsed['session'] !== 'string') return null;
     if (typeof parsed['captured_at'] !== 'string') return null;
+    const readable = parsed['spans'].every(
+      (span) => isRecord(span) && typeof span['text'] === 'string' && span['text'].trim() !== '',
+    );
+    if (!readable) return null;
     return parsed as unknown as PreSnapshot;
   } catch {
     return null;

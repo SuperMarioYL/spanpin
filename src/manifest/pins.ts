@@ -274,14 +274,22 @@ export function addPin(projectDir: string, text: string, options: AddPinOptions 
 
 /**
  * Audit results replace the entry for the same boundary, so re-running audit is
- * idempotent instead of appending duplicate history.
+ * idempotent instead of appending duplicate history. A boundary record without
+ * a uuid is still a supported shape, so identity then falls back to its
+ * timestamp: `null === null` would otherwise fold every uuid-less compaction of
+ * a session into one record and overwrite the earlier verdicts.
  */
+function sameBoundary(candidate: BoundaryRecord, entry: BoundaryRecord): boolean {
+  if (candidate.session !== entry.session) return false;
+  const candidateUuid = candidate.uuid ?? null;
+  const entryUuid = entry.uuid ?? null;
+  if (candidateUuid !== null || entryUuid !== null) return candidateUuid === entryUuid;
+  return (candidate.at ?? null) === (entry.at ?? null);
+}
+
 export function recordBoundaryAudit(projectDir: string, entry: BoundaryRecord): string {
   const manifest = loadManifest(projectDir);
-  const index = manifest.boundaries.findIndex(
-    (candidate) =>
-      candidate.session === entry.session && (candidate.uuid ?? null) === (entry.uuid ?? null),
-  );
+  const index = manifest.boundaries.findIndex((candidate) => sameBoundary(candidate, entry));
   if (index >= 0) manifest.boundaries[index] = entry;
   else manifest.boundaries.push(entry);
   return saveManifest(projectDir, manifest);

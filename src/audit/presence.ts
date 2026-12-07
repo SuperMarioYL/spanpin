@@ -30,12 +30,23 @@ export interface LocatedInPre {
 /**
  * Substring containment on normalized text. Pins with only ASCII letters,
  * digits and spaces additionally need token boundaries, so a pin like "utc"
- * cannot match inside "utc 8" by accident.
+ * cannot match inside "utcx". The boundary is only checked against ASCII
+ * letters and digits: normalizeText does not separate CJK from Latin, so a pin
+ * in "时间戳统一用utc记录" is a real match and rejecting it would silently skip
+ * the constraint.
  */
 export function containsNormalized(haystack: string, needle: string): boolean {
   if (!needle) return false;
-  if (/^[a-z0-9 ]+$/.test(needle)) return ` ${haystack} `.includes(` ${needle} `);
-  return haystack.includes(needle);
+  if (!/^[a-z0-9 ]+$/.test(needle)) return haystack.includes(needle);
+  let from = 0;
+  for (;;) {
+    const at = haystack.indexOf(needle, from);
+    if (at < 0) return false;
+    const before = at > 0 ? haystack[at - 1]! : '';
+    const after = haystack[at + needle.length] ?? '';
+    if (!/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after)) return true;
+    from = at + 1;
+  }
 }
 
 /**
@@ -58,10 +69,26 @@ export function contentTokens(text: string): string[] {
 }
 
 function splitSentences(text: string): string[] {
+  // ASCII terminators only count when followed by whitespace: "db:migrate" and
+  // "0.75" are not sentence breaks, while an English summary needs its periods.
   return text
-    .split(/(?<=[。！？!?；;\n])/u)
+    .split(/(?<=[。！？；;])|(?<=[.!?])\s+|\n/u)
     .map((part) => part.trim())
     .filter(Boolean);
+}
+
+/**
+ * An excerpt must be centred on the pin, not on its first token: `the` is a
+ * token too, and anchoring on it shows filler instead of the constraint. Prefer
+ * the longest pin token that actually occurs in this chunk.
+ */
+function anchorToken(tokens: string[], text: string): string {
+  const lowered = text.toLowerCase();
+  let anchor = '';
+  for (const token of tokens) {
+    if (token.length > anchor.length && lowered.includes(token)) anchor = token;
+  }
+  return anchor || tokens[0] || '';
 }
 
 function windowAround(text: string, token: string): string {
@@ -89,14 +116,15 @@ function bestExcerpt(postText: string, pinNormalized: string, pinTokens: string[
   let best: Excerpt = { text: '', overlap: 0 };
   for (const chunk of chunks) {
     const chunkNormalized = normalizeText(chunk);
+    const anchor = anchorToken(pinTokens, chunk);
     if (containsNormalized(chunkNormalized, pinNormalized)) {
-      return { text: windowAround(chunk, pinTokens[0] ?? ''), overlap: pinTokens.length };
+      return { text: windowAround(chunk, anchor), overlap: pinTokens.length };
     }
     const chunkTokens = new Set(contentTokens(chunkNormalized));
     let overlap = 0;
     for (const token of pinTokens) if (chunkTokens.has(token)) overlap += 1;
     if (overlap > best.overlap) {
-      best = { text: windowAround(chunk, pinTokens[0] ?? ''), overlap };
+      best = { text: windowAround(chunk, anchor), overlap };
     }
   }
   return best;

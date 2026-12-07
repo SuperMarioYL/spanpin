@@ -194,12 +194,12 @@
       "en": "Without a pre-boundary snapshot, when the snapshot postdates the boundary, or when the boundary time is unparseable, audit fails closed with exit code 3 and never reconstructs the pre state from the transcript."
     },
     {
-      "zh": "只支持 Claude Code transcript JSONL 与 PreCompact hook 输入；Codex、OpenAI Responses、跨会话记忆和多 agent 合并审计不在 v0.1 范围内。",
-      "en": "Only Claude Code transcript JSONL and its PreCompact hook input are supported. Codex, OpenAI Responses, cross-session memory and merged multi-agent audits are out of scope for v0.1."
+      "zh": "只支持 Claude Code transcript JSONL 与 PreCompact hook 输入；Codex、OpenAI Responses、跨会话记忆和多 agent 合并审计不在 v0.2 范围内。",
+      "en": "Only Claude Code transcript JSONL and its PreCompact hook input are supported. Codex, OpenAI Responses, cross-session memory and merged multi-agent audits are out of scope for v0.2."
     },
     {
-      "zh": "reinject 与 report --html 属于 v0.2（m3）：本版本调用会打印说明并以退出码 2 结束。",
-      "en": "reinject and report --html belong to v0.2 (m3); calling them in this build prints a notice and exits with code 2."
+      "zh": "reinject 与 report --html 属于 v0.3（m3）：本版本调用会打印说明并以退出码 2 结束。",
+      "en": "reinject and report --html belong to v0.3 (m3); calling them in this build prints a notice and exits with code 2."
     },
     {
       "zh": "只在 macOS 与 Linux 上验证；Windows 原生运行未测试，请使用 WSL。",
@@ -233,15 +233,15 @@
           "en": "From one pin to a three-way verdict"
         },
         "body": {
-          "zh": "pin 把约束写进 manifest 并规范化为 sha256 指纹；PreCompact hook 在压缩前把上下文写成 pre-NNN.json，stdout 必须保持为空；harness 执行压缩；audit 读取最近的 compact_boundary 与紧随其后的 summary，逐条判定并写回 verdict。图中的第 5 步 reinject 属于 v0.2，本版本不包含。",
-          "en": "pin writes a constraint into the manifest and normalizes it to a sha256 fingerprint. The PreCompact hook writes the context to pre-NNN.json before compaction and must keep stdout empty. The harness compacts. audit reads the latest compact_boundary and the summary immediately after it, judges every pin and records the verdicts. Step 5, reinject, belongs to v0.2 and is not part of this build."
+          "zh": "pin 把约束写进 manifest 并规范化为 sha256 指纹；PreCompact hook 在压缩前把上下文写成 pre-NNN.json，stdout 必须保持为空；harness 执行压缩；audit 读取最近的 compact_boundary 与紧随其后的 summary，逐条判定并写回 verdict。图中的第 5 步 reinject 属于 v0.3，本版本不包含。",
+          "en": "pin writes a constraint into the manifest and normalizes it to a sha256 fingerprint. The PreCompact hook writes the context to pre-NNN.json before compaction and must keep stdout empty. The harness compacts. audit reads the latest compact_boundary and the summary immediately after it, judges every pin and records the verdicts. Step 5, reinject, belongs to v0.3 and is not part of this build."
         },
         "image": {
           "light": "/assets/process-light.svg",
           "dark": "/assets/process-dark.svg",
           "alt": {
-            "zh": "spanpin 生命周期：pin、PreCompact 快照、压缩、三分支审计，以及标记为 v0.2 的回灌。",
-            "en": "spanpin lifecycle: pin, PreCompact snapshot, compaction, three-way audit, and re-injection marked v0.2."
+            "zh": "spanpin 生命周期：pin、PreCompact 快照、压缩、三分支审计，以及标记为 v0.3 的回灌。",
+            "en": "spanpin lifecycle: pin, PreCompact snapshot, compaction, three-way audit, and re-injection marked v0.3."
           }
         }
       },
@@ -293,8 +293,8 @@
           "en": "Exit codes"
         },
         "body": {
-          "zh": "0：所有被评估的 pin 都有结论（允许 paraphrase）；1：存在 laundered，或 doctor 判 NO-GO；2：用法或配置错误，或调用 v0.2 命令；3：fail closed（无边界记录、边界后没有可读 summary，或没有可用的边界前快照）。",
-          "en": "0: every evaluated pin has a verdict (paraphrase allowed). 1: at least one laundered pin, or doctor returned NO-GO. 2: a usage or configuration error, or a v0.2 command was called. 3: fail closed (no boundary record, no readable summary after it, or no usable pre-boundary snapshot)."
+          "zh": "0：所有被评估的 pin 都有结论（允许 paraphrase）；1：存在 laundered，或 doctor 判 NO-GO；2：用法或配置错误，或调用 v0.3 命令；3：fail closed（无边界记录、边界后没有可读 summary，或没有可用的边界前快照）。",
+          "en": "0: every evaluated pin has a verdict (paraphrase allowed). 1: at least one laundered pin, or doctor returned NO-GO. 2: a usage or configuration error, or a v0.3 command was called. 3: fail closed (no boundary record, no readable summary after it, or no usable pre-boundary snapshot)."
         },
         "code": "node dist/cli.js audit --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
       },
@@ -304,8 +304,8 @@
           "en": "Input scope"
         },
         "body": {
-          "zh": "v0.1 读取 Claude Code transcript JSONL 与 PreCompact hook 输入：uuid、timestamp、parentUuid、sessionId 在顶层，role 与 text 位于 message.content；user 内容可为字符串或 block 数组，assistant 为 block 数组。Codex 与 OpenAI Responses 的记录形状不同，需要独立适配器，本版本不做。",
-          "en": "v0.1 reads Claude Code transcript JSONL and its PreCompact hook input: uuid, timestamp, parentUuid and sessionId sit at the top level, while role and text live inside message.content. User content may be a string or a block array; assistant content is a block array. Codex and OpenAI Responses use different record shapes and need separate adapters, which this version does not include."
+          "zh": "v0.2 读取 Claude Code transcript JSONL 与 PreCompact hook 输入：uuid、timestamp、parentUuid、sessionId 在顶层，role 与 text 位于 message.content；user 内容可为字符串或 block 数组，assistant 为 block 数组。Codex 与 OpenAI Responses 的记录形状不同，需要独立适配器，本版本不做。",
+          "en": "v0.2 reads Claude Code transcript JSONL and its PreCompact hook input: uuid, timestamp, parentUuid and sessionId sit at the top level, while role and text live inside message.content. User content may be a string or a block array; assistant content is a block array. Codex and OpenAI Responses use different record shapes and need separate adapters, which this version does not include."
         },
         "code": "node dist/cli.js doctor --transcript examples/synthetic-compacted-session.jsonl --project . --no-color"
       }
@@ -317,8 +317,8 @@
       "en": "Find out which constraint\ndid not survive."
     },
     "sub": {
-      "zh": "v0.1 免费、开源、MIT；没有账号、托管服务或付费墙。",
-      "en": "v0.1 is free, open source and MIT-licensed: no account, no hosted service, no paywall."
+      "zh": "v0.2 免费、开源、MIT；没有账号、托管服务或付费墙。",
+      "en": "v0.2 is free, open source and MIT-licensed: no account, no hosted service, no paywall."
     },
     "button": {
       "zh": "在 GitHub 查看",

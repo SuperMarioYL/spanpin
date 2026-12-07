@@ -25,7 +25,7 @@ A compaction retention audit for long Claude Code sessions.
 
 > After an automatic compaction, the constraint you pinned may no longer be in context — and nothing tells you. spanpin keeps a retention list before compaction, checks every item afterwards, and labels the ones the summary swallowed as **laundered spans**, with evidence.
 
-This release does exactly two things: `doctor` tells you whether a transcript has a readable pre/post pair, and `audit` returns survived / paraphrased / laundered for every pin. Re-injection (`reinject`) and the HTML report belong to the v0.2 milestone (m3); this build says so explicitly instead of pretending they work.
+This release does exactly two things: `doctor` tells you whether a transcript has a readable pre/post pair, and `audit` returns survived / paraphrased / laundered for every pin. Re-injection (`reinject`) and the HTML report belong to the v0.3 milestone (m3); this build says so explicitly instead of pretending they work.
 
 ## 1 · Why it exists
 
@@ -47,7 +47,7 @@ pins:
   - id: pin_e2d3
     text: "迁移只用 pnpm db:migrate，不要手写 SQL"
     norm_sha: "e2d33eb6…"
-    mode: reinject          # pin = resident every turn (v0.2); reinject = inject on loss (v0.2)
+    mode: reinject          # pin = resident every turn (v0.3); reinject = inject on loss (v0.3)
     source: { session: "8f3c1d2e…", turn: "1a000004…", ts: "2026-11-01T09:01:10.000Z" }
 boundaries:
   - session: "8f3c1d2e…"
@@ -76,7 +76,7 @@ The verdict is three-valued, not boolean:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/process-dark.svg">
-    <img src="./assets/process-light.svg" alt="spanpin lifecycle: pin, PreCompact snapshot, compaction, three-way audit, v0.2 re-injection" width="820">
+    <img src="./assets/process-light.svg" alt="spanpin lifecycle: pin, PreCompact snapshot, compaction, three-way audit, v0.3 re-injection" width="820">
   </picture>
 </p>
 
@@ -84,7 +84,7 @@ The verdict is three-valued, not boolean:
 2. The PreCompact hook writes the current context to `.spanpin/runs/<session>/pre-NNN.json` before compaction. The hook's stdout must stay empty, or Claude Code treats it as `newCustomInstructions`.
 3. The harness compacts and replaces the context with a summary. spanpin does not take part in or modify this step.
 4. `audit` reads the latest `compact_boundary` and the summary immediately after it, judges every pin deterministically, and records the verdicts in the manifest.
-5. `reinject` will return lost constraints to the next prompt in v0.2. This build prints a notice and exits.
+5. `reinject` will return lost constraints to the next prompt in v0.3. This build prints a notice and exits.
 
 One Node process, no daemon, no server. `.spanpin/` is the only state:
 
@@ -176,7 +176,7 @@ spanpin audit
 
 29 seconds, one window, using the bundled synthetic sample and synthetic pre snapshot: `doctor` returns GO with a snapshot hit, three pins are declared, then `audit` settles 2 survived / 0 paraphrased / 1 laundered from that snapshot with exit code 1. The recording script is [`assets/demo.tape`](./assets/demo.tape); re-render it with `vhs assets/demo.tape`.
 
-Exact commands, full output, implementation version and limitations are recorded in [`docs/demo-results.json`](./docs/demo-results.json). The v0.2 recording will append `reinject` and `report --html`; this GIF does not include them.
+Exact commands, full output, implementation version and limitations are recorded in [`docs/demo-results.json`](./docs/demo-results.json). The v0.3 recording will append `reinject` and `report --html`; this GIF does not include them.
 
 ## 6 · Commands and exit codes
 
@@ -187,8 +187,8 @@ Exact commands, full output, implementation version and limitations are recorded
 | `spanpin pin <text>` | Declare a constraint in the manifest | v0.1 |
 | `spanpin pin --last` | Capture the last human turn from the transcript | v0.1 |
 | `spanpin audit` | Three-way judgment at the latest boundary; print the pre/post panel | v0.1 |
-| `spanpin reinject` | Print or inject lost constraints | v0.2 (m3) |
-| `spanpin report --html` | Generate a self-contained HTML report | v0.2 (m3) |
+| `spanpin reinject` | Print or inject lost constraints | v0.3 (m3) |
+| `spanpin report --html` | Generate a self-contained HTML report | v0.3 (m3) |
 | `spanpin hook precompact` | Internal hook entry; reads stdin, writes a silent snapshot | internal |
 
 Common options: `--transcript <path>`, `--session <id>`, `--project <dir>`, `--claude-dir <dir>`, `--json`, `--no-color`. `init` also accepts `--scope user|project|both` and `--dry-run`; `pin` accepts `--mode reinject|pin`.
@@ -199,7 +199,7 @@ Exit codes are script-friendly:
 | --- | --- |
 | `0` | Every evaluated pin has a verdict (paraphrased allowed) |
 | `1` | At least one laundered pin, or `doctor` returned NO-GO |
-| `2` | Usage/configuration error (including unknown command, unknown option, and no arguments), or a v0.2 command was called |
+| `2` | Usage/configuration error (including unknown command, unknown option, and no arguments), or a v0.3 command was called |
 | `3` | Fail closed: no boundary record, no readable summary after it, or no usable pre-boundary snapshot |
 
 `audit --json` pipes straight into jq:
@@ -224,7 +224,7 @@ Exit codes are script-friendly:
 Everything is deterministic. No model, no network:
 
 1. **Normalize**: NFKC, lowercase, strip punctuation and whitespace, keep letters and digits. `pnpm db:migrate` and `pnpm db migrate` are the same text.
-2. **`survived`**: the normalized pin is a contiguous substring of the post text. ASCII-only pins also require token boundaries, so `utc` does not match inside `utcx`.
+2. **`survived`**: the normalized pin is a contiguous substring of the post text. ASCII-only pins also require token boundaries, so `utc` does not match inside `utcx`. Token boundaries only apply against ASCII characters, so `用utc记录` still matches.
 3. **Token recall**: Latin words and CJK character bigrams; recall = matched tokens / pin tokens. Threshold: `0.75`.
 4. **`paraphrased`**: not present verbatim, but recall ≥ 0.75.
 5. **`laundered`**: recall < 0.75. Evidence prefers the closest post sentence; when overlap is too thin it says `no matching span in post state`.
@@ -270,16 +270,16 @@ The threshold is public and reproducible, which also means it can be wrong: a he
   </picture>
 </p>
 
-v0.1 reads Claude Code transcript JSONL and its PreCompact hook input, matching the real record shape: `uuid` / `timestamp` / `parentUuid` / `sessionId` at the top level, `role` / `text` inside `message.content`; user content is a string or a block array, assistant content is a block array.
+v0.2 reads Claude Code transcript JSONL and its PreCompact hook input, matching the real record shape: `uuid` / `timestamp` / `parentUuid` / `sessionId` at the top level, `role` / `text` inside `message.content`; user content is a string or a block array, assistant content is a block array.
 
-Chinese models driven through Anthropic-compatible endpoints — Zhipu GLM Coding Plan, Moonshot Kimi, Alibaba Cloud Bailian Qwen3-Coder — still produce the same transcript, so the same audit applies. v0.1 has not been tested separately against those endpoints and makes no claims about their billing or compaction thresholds.
+Chinese models driven through Anthropic-compatible endpoints — Zhipu GLM Coding Plan, Moonshot Kimi, Alibaba Cloud Bailian Qwen3-Coder — still produce the same transcript, so the same audit applies. v0.2 has not been tested separately against those endpoints and makes no claims about their billing or compaction thresholds.
 
 Explicitly out of scope:
 
 - Codex and OpenAI Responses: different record shapes (`type:"compacted"`, `replacement_history`), and Responses returns an opaque encrypted compaction item. They need separate adapters.
-- Modifying the harness compactor, prompt, or binary. spanpin does not claim to fix laundering; it detects it and (in v0.2) re-injects.
+- Modifying the harness compactor, prompt, or binary. spanpin does not claim to fix laundering; it detects it and (in v0.3) re-injects.
 - Reconstructing compactions that happened before the hook was installed. There is no pre snapshot, so there is no honest post-hoc rebuild.
-- Merged audits for multi-agent or teammate sessions. v0.1 reads a single-session transcript.
+- Merged audits for multi-agent or teammate sessions. v0.2 reads a single-session transcript.
 - Semantic embeddings, vector stores, cross-session memory, a web UI, accounts, or native Windows support.
 
 ## 10 · Validation status and limitations
@@ -294,18 +294,19 @@ Other limitations:
 
 - `paraphrased` is a warning, not proof. The 0.75 threshold is fixed and not tuned per domain.
 - Short pins or highly templated sentences can produce accidental token overlap.
-- `reinject` and `report --html` are v0.2 (m3); calling them exits with code 2 and an explanation.
+- `reinject` and `report --html` are v0.3 (m3); calling them exits with code 2 and an explanation.
 - Only macOS and Linux are supported. Use WSL on Windows.
 
 ## 11 · Roadmap
 
 | Version | Content | Status |
 | --- | --- | --- |
-| v0.1.0 | `doctor`, `init`, `pin`, `audit`, manifest, PreCompact snapshots, three-way panel, JSON output | Current |
-| v0.2.0 | `reinject` + UserPromptSubmit injection, self-contained HTML report, m3 demo re-record | Planned |
-| v0.3.0 | Calibration on real samples, published error rate, evaluation of more harness adapters | Planned |
+| v0.1.0 | `doctor`, `init`, `pin`, `audit`, manifest, PreCompact snapshots, three-way panel, JSON output | Released |
+| v0.2.0 | Audit-correctness fixes: ASCII pins next to CJK, English evidence excerpts, uuid-less boundary identity, unusable snapshots fail closed | Current |
+| v0.3.0 | `reinject` + UserPromptSubmit injection, self-contained HTML report, m3 demo re-record | Planned |
+| v0.4.0 | Calibration on real samples, published error rate, evaluation of more harness adapters | Planned |
 
-v0.1 is free, open source and MIT-licensed: no account, no hosted service, no paywall.
+v0.2 is free, open source and MIT-licensed: no account, no hosted service, no paywall.
 
 ## License
 

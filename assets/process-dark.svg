@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 700" width="820" height="700" role="img" aria-labelledby="procTitle procDesc" data-palette="spanpin-retention-v1">
   <title id="procTitle">spanpin lifecycle — pin, snapshot, compaction, audit, re-inject</title>
-  <desc id="procDesc">Five ordered stages: declare a pin, snapshot before compaction, let the harness compact, audit three-valued presence, then re-inject. Re-injection is marked as v0.2. Conversation turns outside the pin set are shown as unaffected and not judged.</desc>
+  <desc id="procDesc">Five ordered stages: declare a pin, snapshot before compaction, let the harness compact, audit three-valued presence, then re-inject. Re-injection is marked as v0.3. Conversation turns outside the pin set are shown as unaffected and not judged.</desc>
   <style>
     .bg{fill:#070b18}
     .panel{fill:#111a38}
@@ -76,7 +76,7 @@
   <rect x="112" y="508" width="380" height="76" rx="10" fill="none" stroke="#24325c" stroke-dasharray="5 5"/>
   <text x="130" y="534" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" font-weight="600" class="faint">reinject</text>
   <text x="130" y="556" font-family="ui-sans-serif,system-ui,sans-serif" font-size="12" class="faint">Return the lost constraint to the next prompt.</text>
-  <text x="130" y="574" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">v0.2 / m3 · not in this build</text>
+  <text x="130" y="574" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">v0.3 / m3 · not in this build</text>
 
   <rect class="panel" x="520" y="64" width="260" height="536" rx="12" stroke="#1a2547"/>
   <text x="540" y="96" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" font-weight="600" class="text">unaffected work</text>

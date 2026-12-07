@@ -225,6 +225,37 @@ describe('snapshots', () => {
     }
   });
 
+  it('rejects a snapshot whose spans carry no usable text', () => {
+    const root = createTempDir();
+    try {
+      const dir = snapshotDir(join(root, 'repo'), SESSION);
+      mkdirSync(dir, { recursive: true });
+      const base = {
+        version: 1,
+        session: SESSION,
+        trigger: 'auto',
+        captured_at: '2026-11-01T09:30:00.000Z',
+        transcript_path: null,
+        cwd: null,
+        span_count: 1,
+        custom_instructions: null,
+      };
+      const textless = join(dir, 'pre-001.json');
+      writeFileSync(textless, JSON.stringify({ ...base, spans: [{ role: 'user' }] }));
+      expect(readSnapshot(textless)).toBeNull();
+
+      const blank = join(dir, 'pre-002.json');
+      writeFileSync(blank, JSON.stringify({ ...base, spans: [{ role: 'user', text: '   ' }] }));
+      expect(readSnapshot(blank)).toBeNull();
+
+      const valid = join(dir, 'pre-003.json');
+      writeFileSync(valid, JSON.stringify({ ...base, spans: [{ role: 'user', text: 'keep me' }] }));
+      expect(readSnapshot(valid)).not.toBeNull();
+    } finally {
+      removeDir(root);
+    }
+  });
+
   it('refuses to snapshot a missing transcript or a payload without one', async () => {
     const root = createTempDir();
     try {

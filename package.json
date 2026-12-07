@@ -1,6 +1,6 @@
 {
   "name": "spanpin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Audit which pinned constraints survived Claude Code context compaction, and surface the ones silently laundered by the summary.",
   "license": "MIT",
   "author": "SuperMarioYL",

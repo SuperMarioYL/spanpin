@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "tool": "spanpin",
-  "version": "0.1.0",
-  "generated_at": "2026-11-02",
+  "version": "0.2.0",
+  "generated_at": "2026-12-08",
   "implementation": {
     "target_completeness": "m1+m2",
     "runtime": "node-22",
@@ -20,7 +20,7 @@
     {
       "command": "npm run build",
       "exit_code": 0,
-      "output": "ESM dist/cli.js 55.26 KB"
+      "output": "ESM dist/cli.js 56.24 KB"
     },
     {
       "command": "mkdir -p .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f && cp examples/synthetic-compacted-snapshot.json .spanpin/runs/8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f/pre-001.json",
@@ -55,7 +55,7 @@
   ],
   "audit_json": {
     "tool": "spanpin",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "session": "8f3c1d2e-7a4b-4c5d-9e6f-0a1b2c3d4e5f",
     "transcript": "<repo>/examples/synthetic-compacted-session.jsonl",
     "boundary": {
@@ -120,7 +120,7 @@
     "command": "npm test",
     "runner": "vitest 2.1.9",
     "files": 8,
-    "passed": 102,
+    "passed": 109,
     "failed": 0,
     "typecheck": "tsc --noEmit, exit 0"
   },
@@ -139,7 +139,7 @@
     "The demo input is synthetic; no real auto-compaction pre/post pair was available on the build machine.",
     "The demo seeds a synthetic pre snapshot. In a real session that file is written by the PreCompact hook; audit fails closed (exit 3) when no snapshot provably precedes the boundary, and never reconstructs the pre state from the transcript.",
     "m1 is implemented at the code level; its research gate (two dated lost-constraint reports and five interviews) is still open.",
-    "m3 is not implemented: `reinject` and `report --html` print a v0.2 notice and exit 2.",
+    "m3 is not implemented: `reinject` and `report --html` print a v0.3 notice and exit 2.",
     "Only Claude Code transcripts are supported; Codex and OpenAI Responses compaction are out of scope.",
     "Verdicts are deterministic text checks, not semantic judgments; a heavy rewrite can land in `paraphrased` even when the executable detail is gone."
   ]

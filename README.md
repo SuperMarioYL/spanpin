@@ -25,7 +25,7 @@
 
 > 长会话被自动压缩后，你钉住的约束可能已经不在上下文里，而且没有任何告警。spanpin 在压缩前留存清单，压缩后逐条核对，把被摘要吞掉的那条标成 **laundered span**，并给出证据。
 
-v0.1 只做两件事：`doctor` 判断这份 transcript 有没有可读的压缩前后对；`audit` 对每条 pin 给出 survived / paraphrased / laundered。回灌（`reinject`）与 HTML 报告属于 v0.2 的 m3，本版本会明确说明未实现，不会假装可用。
+v0.2 只做两件事：`doctor` 判断这份 transcript 有没有可读的压缩前后对；`audit` 对每条 pin 给出 survived / paraphrased / laundered。回灌（`reinject`）与 HTML 报告属于 v0.3 的 m3，本版本会明确说明未实现，不会假装可用。
 
 ## 1 · 为什么需要它
 
@@ -47,7 +47,7 @@ pins:
   - id: pin_e2d3
     text: "迁移只用 pnpm db:migrate，不要手写 SQL"
     norm_sha: "e2d33eb6…"
-    mode: reinject          # pin = 每轮常驻（v0.2）；reinject = 丢失时回灌（v0.2）
+    mode: reinject          # pin = 每轮常驻（v0.3）；reinject = 丢失时回灌（v0.3）
     source: { session: "8f3c1d2e…", turn: "1a000004…", ts: "2026-11-01T09:01:10.000Z" }
 boundaries:
   - session: "8f3c1d2e…"
@@ -76,7 +76,7 @@ boundaries:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/process-dark.svg">
-    <img src="./assets/process-light.svg" alt="spanpin 生命周期：pin、PreCompact 快照、压缩、三分支审计、v0.2 回灌" width="820">
+    <img src="./assets/process-light.svg" alt="spanpin 生命周期：pin、PreCompact 快照、压缩、三分支审计、v0.3 回灌" width="820">
   </picture>
 </p>
 
@@ -84,7 +84,7 @@ boundaries:
 2. PreCompact hook 在压缩前把当前上下文写成 `.spanpin/runs/<session>/pre-NNN.json`。hook 的 stdout 必须为空，否则会被 Claude Code 当成 `newCustomInstructions`。
 3. harness 执行压缩，用 summary 替换上下文。spanpin 不参与、不修改这一步。
 4. `audit` 读取最近一个 `compact_boundary` 和紧随其后的 summary，对每条 pin 做确定性判定，并把 verdict 写回 manifest。
-5. `reinject` 会在 v0.2 把丢失的约束送回下一轮；本版本只打印说明并退出。
+5. `reinject` 会在 v0.3 把丢失的约束送回下一轮；本版本只打印说明并退出。
 
 架构上只有一个 Node 进程，没有 daemon、没有服务端，`.spanpin/` 是唯一状态：
 
@@ -176,7 +176,7 @@ spanpin audit
 
 29 秒，单窗口，输入是仓库里的合成样本与合成 pre 快照：`doctor` 先判 GO 并显示 snapshot 命中，随后三条 pin，最后 `audit` 从该快照结算出 2 survived / 0 paraphrased / 1 laundered，退出码 1。录制脚本在 [`assets/demo.tape`](./assets/demo.tape)，可用 `vhs assets/demo.tape` 重录。
 
-原始命令、完整输出、实现版本与限制都记录在 [`docs/demo-results.json`](./docs/demo-results.json)。v0.2 录制会把 `reinject` 与 `report --html` 接在后面；本版本的 GIF 不包含这两个步骤。
+原始命令、完整输出、实现版本与限制都记录在 [`docs/demo-results.json`](./docs/demo-results.json)。v0.3 录制会把 `reinject` 与 `report --html` 接在后面；本版本的 GIF 不包含这两个步骤。
 
 ## 6 · 命令与退出码
 
@@ -187,8 +187,8 @@ spanpin audit
 | `spanpin pin <text>` | 声明一条约束，写入 manifest | v0.1 |
 | `spanpin pin --last` | 把 transcript 最后一条人类输入收进 manifest | v0.1 |
 | `spanpin audit` | 对最近边界做三分支判定，打印 pre/post 面板 | v0.1 |
-| `spanpin reinject` | 打印或注入丢失约束 | v0.2（m3） |
-| `spanpin report --html` | 生成自包含 HTML 报告 | v0.2（m3） |
+| `spanpin reinject` | 打印或注入丢失约束 | v0.3（m3） |
+| `spanpin report --html` | 生成自包含 HTML 报告 | v0.3（m3） |
 | `spanpin hook precompact` | 内部 hook 入口，读 stdin，静默写快照 | 内部 |
 
 常用参数：`--transcript <path>`、`--session <id>`、`--project <dir>`、`--claude-dir <dir>`、`--json`、`--no-color`。`init` 额外支持 `--scope user|project|both` 与 `--dry-run`；`pin` 支持 `--mode reinject|pin`。
@@ -199,7 +199,7 @@ spanpin audit
 | --- | --- |
 | `0` | 所有被评估的 pin 都有结论（可能有 paraphrased） |
 | `1` | 存在 laundered，或 `doctor` 判 NO-GO |
-| `2` | 用法 / 配置错误（含未知命令、未知参数、无参数），或调用了 v0.2 命令 |
+| `2` | 用法 / 配置错误（含未知命令、未知参数、无参数），或调用了 v0.3 命令 |
 | `3` | fail closed：没有边界记录、边界后没有可读 summary，或没有边界前可用的 pre 快照 |
 
 `audit --json` 输出可以直接接 jq：
@@ -224,14 +224,14 @@ spanpin audit
 判定全程确定性，不调用模型，不依赖网络：
 
 1. **归一化**：NFKC、转小写、去掉标点/空白，保留字母与数字。`pnpm db:migrate` 与 `pnpm db migrate` 视为同一段文本。
-2. **`survived`**：归一化后的 pin 是 post 文本的连续子串；纯 ASCII 的 pin 还要求词边界，避免 `utc` 命中 `utcx`。
+2. **`survived`**：归一化后的 pin 是 post 文本的连续子串；纯 ASCII 的 pin 还要求词边界，避免 `utc` 命中 `utcx`。词边界只对 ASCII 字符生效，所以 `用utc记录` 仍算命中。
 3. **token 召回**：英文按单词切分，中文按字符 bigram 切分；召回率 = 命中 token / pin token。阈值 `0.75`。
 4. **`paraphrased`**：不在 post 中原样出现，但召回率 ≥ 0.75。
 5. **`laundered`**：召回率 < 0.75。证据优先给最接近的 post 句子；重叠太少时明确写 `no matching span in post state`。
 
 如果某条 pin 在 pre 状态里根本不存在（比如它是为别的会话声明的），audit 会标成 `skipped`，而不是误判成 laundered。pre 状态只取边界之前最近一次 PreCompact 快照；没有快照、快照晚于边界、或边界时间不可解析时，audit 一律以退出码 3 fail closed，不会从 transcript 事后重建 pre 状态。
 
-这意味着阈值是公开的、可复现的，也意味着它会误判：大幅改写的约束可能落进 `paraphrased`，短文本也可能产生偶然重叠。v0.1 不用 LLM 掩盖这个问题。
+这意味着阈值是公开的、可复现的，也意味着它会误判：大幅改写的约束可能落进 `paraphrased`，短文本也可能产生偶然重叠。v0.2 不用 LLM 掩盖这个问题。
 
 ## 8 · 配置与本地状态
 
@@ -266,20 +266,20 @@ spanpin audit
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/integrations-dark.svg">
-    <img src="./assets/integrations-light.svg" alt="spanpin 集成：Claude Code JSONL、PreCompact hook、manifest、快照、终端面板、JSON；HTML 报告与 UserPromptSubmit 为 v0.2" width="820">
+    <img src="./assets/integrations-light.svg" alt="spanpin 集成：Claude Code JSONL、PreCompact hook、manifest、快照、终端面板、JSON；HTML 报告与 UserPromptSubmit 为 v0.3" width="820">
   </picture>
 </p>
 
-v0.1 只读 Claude Code 的 transcript JSONL，以及它的 PreCompact hook 输入。字段形状以真实 transcript 为准：`uuid` / `timestamp` / `parentUuid` / `sessionId` 在顶层，`role` / `text` 在 `message.content` 里；user 是字符串或 block 数组，assistant 是 block 数组。
+v0.2 只读 Claude Code 的 transcript JSONL，以及它的 PreCompact hook 输入。字段形状以真实 transcript 为准：`uuid` / `timestamp` / `parentUuid` / `sessionId` 在顶层，`role` / `text` 在 `message.content` 里；user 是字符串或 block 数组，assistant 是 block 数组。
 
-国内模型通过 Anthropic 兼容端点驱动 Claude Code（例如智谱 GLM Coding Plan、Moonshot Kimi、阿里云百炼 Qwen3-Coder）时，最终落盘的仍是同一种 transcript，因此同一套审计适用。v0.1 没有针对这些端点单独做兼容测试，也不对它们的计费或压缩阈值作任何承诺。
+国内模型通过 Anthropic 兼容端点驱动 Claude Code（例如智谱 GLM Coding Plan、Moonshot Kimi、阿里云百炼 Qwen3-Coder）时，最终落盘的仍是同一种 transcript，因此同一套审计适用。v0.2 没有针对这些端点单独做兼容测试，也不对它们的计费或压缩阈值作任何承诺。
 
 明确不做：
 
 - Codex 与 OpenAI Responses：记录形状不同（`type:"compacted"`、`replacement_history`），Responses 的压缩后状态还是不可读的加密项，需要独立适配器。
-- 修改 harness 的压缩器、prompt 或二进制；spanpin 不声称修复 laundering，只做发现与（v0.2）回灌。
+- 修改 harness 的压缩器、prompt 或二进制；spanpin 不声称修复 laundering，只做发现与（v0.3）回灌。
 - 没装 hook 之前已经发生的历史压缩：没有 pre 快照，不做事后重建。
-- 多 agent / teammate 会话的合并审计；v0.1 只认单会话 transcript。
+- 多 agent / teammate 会话的合并审计；v0.2 只认单会话 transcript。
 - 语义嵌入、向量库、跨会话长期记忆、Web UI、账号体系、Windows 原生运行。
 
 ## 10 · 验证状态与局限
@@ -294,18 +294,19 @@ v0.1 只读 Claude Code 的 transcript JSONL，以及它的 PreCompact hook 输�
 
 - `paraphrased` 是风险提示，不是证明；阈值 0.75 是固定值，没有按领域调参。
 - 短 pin 或高度模板化的句子可能产生偶然的 token 重叠。
-- `reinject` 与 `report --html` 是 v0.2 的 m3，本版本调用会以退出码 2 说明未实现。
+- `reinject` 与 `report --html` 是 v0.3 的 m3，本版本调用会以退出码 2 说明未实现。
 - 只保证 macOS 与 Linux；Windows 请走 WSL。
 
 ## 11 · Roadmap
 
 | 版本 | 内容 | 状态 |
 | --- | --- | --- |
-| v0.1.0 | `doctor`、`init`、`pin`、`audit`、manifest、PreCompact 快照、三分支面板、JSON 输出 | 当前 |
-| v0.2.0 | `reinject` 与 UserPromptSubmit 自动注入、自包含 HTML 报告、m3 演示重录 | 计划 |
-| v0.3.0 | 真实样本校准、误判率公开、更多 harness 适配器评估 | 计划 |
+| v0.1.0 | `doctor`、`init`、`pin`、`audit`、manifest、PreCompact 快照、三分支面板、JSON 输出 | 已发布 |
+| v0.2.0 | 审计正确性修复：ASCII pin 紧贴中文的定位、英文证据片段、无 uuid 边界去重、不可用快照一律 fail closed | 当前 |
+| v0.3.0 | `reinject` 与 UserPromptSubmit 自动注入、自包含 HTML 报告、m3 演示重录 | 计划 |
+| v0.4.0 | 真实样本校准、误判率公开、更多 harness 适配器评估 | 计划 |
 
-v0.1 免费、开源、MIT，没有账号、没有托管服务、没有付费墙。
+v0.2 免费、开源、MIT，没有账号、没有托管服务、没有付费墙。
 
 ## License
 

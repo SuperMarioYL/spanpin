@@ -84,5 +84,5 @@
     <text x="690" y="320" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" class="text">laundered</text>
   </g>
 
-  <text x="864" y="356" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" class="faint">v0.1 · doctor / init / pin / audit</text>
+  <text x="864" y="356" text-anchor="end" font-family="ui-monospace,Menlo,monospace" font-size="11" class="faint">v0.2 · doctor / init / pin / audit</text>
 </svg>

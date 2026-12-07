@@ -161,4 +161,40 @@ describe('recordBoundaryAudit', () => {
       removeDir(dir);
     }
   });
+
+  it('keeps uuid-less boundaries apart by timestamp', () => {
+    const dir = createTempDir();
+    try {
+      recordBoundaryAudit(dir, {
+        session: SESSION,
+        uuid: null,
+        at: '2026-11-01T09:40:00.000Z',
+        verdicts: [{ pin: 'pin_1', status: 'laundered', evidence: 'first' }],
+      });
+      recordBoundaryAudit(dir, {
+        session: SESSION,
+        uuid: null,
+        at: '2026-11-01T10:40:00.000Z',
+        verdicts: [{ pin: 'pin_1', status: 'survived', evidence: 'second' }],
+      });
+      const boundaries = loadManifest(dir).boundaries;
+      expect(boundaries).toHaveLength(2);
+      expect(boundaries.map((boundary) => boundary.at)).toEqual([
+        '2026-11-01T09:40:00.000Z',
+        '2026-11-01T10:40:00.000Z',
+      ]);
+
+      recordBoundaryAudit(dir, {
+        session: SESSION,
+        uuid: null,
+        at: '2026-11-01T09:40:00.000Z',
+        verdicts: [{ pin: 'pin_1', status: 'paraphrased', evidence: 'rerun' }],
+      });
+      const rerun = loadManifest(dir).boundaries;
+      expect(rerun).toHaveLength(2);
+      expect(rerun[0]!.verdicts[0]!.status).toBe('paraphrased');
+    } finally {
+      removeDir(dir);
+    }
+  });
 });

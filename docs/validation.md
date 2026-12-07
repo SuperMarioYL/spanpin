@@ -2,7 +2,7 @@
 
 > 状态：**技术实现完成，研究门未关闭**
 > 最后更新：2026-11-02
-> 适用范围：spanpin v0.1.0，m1（doctor）+ m2（init / pin / audit）
+> 适用范围：spanpin v0.2.0，m1（doctor）+ m2（init / pin / audit）
 
 ## 1. m1 的验收标准
 

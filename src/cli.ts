@@ -168,7 +168,7 @@ async function commandAudit(options: CliOptions, runtime: CliRuntime): Promise<n
   if (!snapshot || !snapshotBody || snapshotBody.spans.length === 0) {
     // Without a snapshot that provably precedes the boundary there is no honest
     // pre state. Reconstructing it from the transcript would silently audit the
-    // post-compaction summary instead (out of scope for v0.1), so fail closed.
+    // post-compaction summary instead (out of scope for v0.2), so fail closed.
     const boundaryMs = pair.boundary.timestamp ? Date.parse(pair.boundary.timestamp) : Number.NaN;
     const reason = Number.isFinite(boundaryMs)
       ? `no pre-compaction snapshot for session ${transcript.sessionId} at or before ${pair.boundary.timestamp}`
@@ -542,7 +542,7 @@ export async function main(argv: string[], overrides: Partial<CliRuntime> = {}):
 
   program
     .command('reinject')
-    .description('print or inject missing constraints (v0.2 / m3)')
+    .description('print or inject missing constraints (v0.3 / m3)')
     .action(
       guarded(() => {
         runtime.stdout(`${reinjectUnavailableMessage()}\n`);
@@ -552,7 +552,7 @@ export async function main(argv: string[], overrides: Partial<CliRuntime> = {}):
 
   program
     .command('report')
-    .description('render the audit report (v0.2 / m3)')
+    .description('render the audit report (v0.3 / m3)')
     .option('--html', 'write a self-contained HTML report')
     .action(
       guarded(() => {

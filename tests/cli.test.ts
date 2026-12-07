@@ -440,6 +440,40 @@ describe('audit', () => {
     }
   });
 
+  it('fails closed on a snapshot with unusable spans instead of a usage error', async () => {
+    const project = tempProject();
+    try {
+      await runCli(['pin', '时间戳统一用utc记录', '--project', project], { cwd: project });
+      const dir = snapshotDir(project, SESSION);
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'pre-001.json'),
+        JSON.stringify({
+          version: 1,
+          session: SESSION,
+          trigger: 'auto',
+          captured_at: '2026-11-01T09:30:00.000Z',
+          transcript_path: FIXTURE,
+          cwd: project,
+          span_count: 1,
+          custom_instructions: null,
+          spans: [{ role: 'user' }],
+        }),
+      );
+
+      const result = await runCli(
+        ['audit', '--transcript', FIXTURE, '--project', project, '--no-color'],
+        { cwd: project },
+      );
+      expect(result.code).toBe(3);
+      expect(result.stdout).toContain('NO-GO');
+      expect(result.stdout).toContain('no pre-compaction snapshot');
+      expect(result.stderr).not.toContain('trim');
+    } finally {
+      removeDir(project);
+    }
+  });
+
   it('fails closed at exit code 3 when no boundary exists', async () => {
     const project = tempProject();
     try {
@@ -534,24 +568,24 @@ describe('usage errors', () => {
 });
 
 describe('milestone stubs and metadata', () => {
-  it('explains that reinject is a v0.2 deliverable', async () => {
+  it('explains that reinject is a v0.3 deliverable', async () => {
     const result = await runCli(['reinject']);
     expect(result.code).toBe(2);
-    expect(result.stdout).toContain('v0.2');
+    expect(result.stdout).toContain('v0.3');
     expect(result.stdout).toContain('does not inject');
   });
 
-  it('explains that the HTML report is a v0.2 deliverable', async () => {
+  it('explains that the HTML report is a v0.3 deliverable', async () => {
     const result = await runCli(['report', '--html']);
     expect(result.code).toBe(2);
-    expect(result.stdout).toContain('v0.2');
+    expect(result.stdout).toContain('v0.3');
     expect(result.stdout).toContain('m3');
   });
 
   it('prints the version and full help', async () => {
     const version = await runCli(['--version']);
     expect(version.code).toBe(0);
-    expect(version.stdout.trim()).toBe('0.1.0');
+    expect(version.stdout.trim()).toBe('0.2.0');
 
     const help = await runCli(['--help']);
     expect(help.code).toBe(0);

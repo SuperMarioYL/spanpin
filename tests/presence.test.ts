@@ -45,6 +45,19 @@ describe('judgePresence', () => {
     expect(judgePresence('utc', 'write utc timestamps').status).toBe('survived');
   });
 
+  it('marks an ASCII pin glued to CJK as survived', () => {
+    expect(judgePresence('utc', '时间戳统一用utc记录').status).toBe('survived');
+  });
+
+  it('anchors an English evidence excerpt on the pin, not on its first token', () => {
+    const filler = 'The user migrated the orders table and then ran the test suite twice. ';
+    const post = `${filler.repeat(4)}Finally, the API must stay stable, so no breaking changes were made. ${filler.repeat(2)}`;
+    const verdict = judgePresence('the API must stay stable', post);
+    expect(verdict.status).toBe('survived');
+    expect(verdict.evidence).toContain('API must stay stable');
+    expect(verdict.evidence.length).toBeLessThanOrEqual(182);
+  });
+
   it('reports the closest post sentence for a partial overlap', () => {
     const verdict = judgePresence(
       '不要修改 public API，新增字段走 v2 endpoint',
@@ -70,6 +83,11 @@ describe('containsNormalized', () => {
   it('uses whole-token containment for ASCII text', () => {
     expect(containsNormalized('use utcx values', 'utc')).toBe(false);
     expect(containsNormalized('use utc values', 'utc')).toBe(true);
+  });
+
+  it('matches an ASCII pin that sits next to CJK text', () => {
+    expect(containsNormalized('时间戳统一用utc记录', 'utc')).toBe(true);
+    expect(containsNormalized('记录用 utc', 'utc')).toBe(true);
   });
 
   it('rejects an empty needle', () => {
@@ -100,6 +118,10 @@ describe('locateInPre', () => {
     const located = locateInPre('删除数据前必须先确认备份', '完全无关的会话内容。');
     expect(located.found).toBe(false);
     expect(located.evidence).toMatch(/not found/);
+  });
+
+  it('locates an ASCII pin that sits next to CJK text', () => {
+    expect(locateInPre('utc', '时间戳统一用utc记录').found).toBe(true);
   });
 });
 

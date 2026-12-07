@@ -99,7 +99,7 @@
   <text x="536" y="565" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="muted">pre/post table · --json</text>
 
   <rect x="520" y="586" width="240" height="30" rx="8" fill="none" stroke="#172741" stroke-dasharray="4 5"/>
-  <text x="536" y="606" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" class="faint">HTML report · v0.2 (not in this build)</text>
+  <text x="536" y="606" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11" class="faint">HTML report · v0.3 (not in this build)</text>
 
   <path class="arrow flow" d="M400,400 V528" marker-end="url(#arrow)"/>
   <text x="410" y="470" font-family="ui-monospace,Menlo,monospace" font-size="10.5" class="faint">verdicts</text>
